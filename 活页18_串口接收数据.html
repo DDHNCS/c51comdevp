@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>18 串口接收数据：让电脑反过来控制板子 · 移动互联通讯协议开发</title>
+<style>
+:root{
+  --ink:#16324F; --ink2:#41607C; --ink3:#7A8FA3; --line:#DCE5EE; --line2:#EEF3F8;
+  --bg:#F6F9FC; --white:#fff; --accent:#2E86C8;
+  --sans:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  line-height:1.85;-webkit-font-smoothing:antialiased;font-size:15.8px}
+
+/* ============ 封面 ============ */
+.cover{position:relative;overflow:hidden;background:var(--white);
+  min-height:90vh;display:flex;flex-direction:column;justify-content:center;
+  padding:7vw 8vw;border-bottom:1px solid var(--line)}
+.cbars{position:absolute;top:0;left:0;right:0;height:9px;display:flex}
+.cbars i{flex:1}
+.cinstall{font-size:13px;letter-spacing:.22em;color:var(--ink3);margin-bottom:26px}
+.cover h1{margin:0 0 12px;font-size:clamp(30px,4.6vw,54px);line-height:1.22;letter-spacing:.01em}
+.cover .h2{font-size:clamp(15px,1.9vw,21px);font-weight:400;color:var(--ink2);margin:0 0 10px}
+.cover .rule{width:84px;height:5px;background:var(--accent);border-radius:3px;margin:26px 0 24px}
+.cmeta{display:flex;flex-wrap:wrap;gap:10px 30px;font-size:14.5px;color:var(--ink2);margin-bottom:30px}
+.cmeta b{color:var(--ink);font-weight:600}
+.cdesc{max-width:680px;font-size:15px;color:var(--ink2);line-height:1.9}
+.cdeco{position:absolute;right:-70px;bottom:-80px;display:flex;gap:20px;opacity:.55}
+.cdeco i{display:block;border-radius:50%}
+.cdeco i:nth-child(1){width:200px;height:200px;background:#E8F3FB}
+.cdeco i:nth-child(2){width:120px;height:120px;background:#E4F5F6;align-self:flex-end}
+.cdeco i:nth-child(3){width:76px;height:76px;background:#FEF3E2;align-self:flex-start}
+
+/* ============ 前言 ============ */
+.preface{padding:64px 8vw;background:var(--white);border-bottom:1px solid var(--line)}
+.preface h2{font-size:25px;margin:0 0 22px}
+.preface p{margin:0 0 14px;font-size:15px;color:var(--ink2);line-height:1.95;text-align:justify}
+.preface p:last-child{margin-bottom:0}
+
+/* ============ 使用说明 ============ */
+.guide{padding:60px 8vw;background:var(--bg)}
+.guide h2{font-size:25px;margin:0 0 8px}
+.guide>.lead{color:var(--ink2);font-size:15px;margin:0 0 30px;max-width:820px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:16px}
+.gcard{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.gcard h4{margin:0 0 9px;font-size:15.5px;display:flex;align-items:center;gap:9px}
+.gcard h4 em{width:23px;height:23px;border-radius:7px;display:inline-flex;align-items:center;
+  justify-content:center;font-size:12px;font-style:normal;color:#fff;font-weight:600}
+.gcard p{margin:0;font-size:13.8px;color:var(--ink2);line-height:1.75}
+
+/* ============ 目录 ============ */
+.toc{padding:60px 8vw 44px;background:var(--white);border-top:1px solid var(--line)}
+.toc h2{font-size:25px;margin:0 0 6px}
+.toc>.lead{color:var(--ink2);font-size:14.5px;margin:0 0 28px}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.nmod{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--c);
+  border-radius:12px;padding:20px 22px 14px}
+.nhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ntag{font-size:12.5px;font-weight:600;color:var(--c);background:var(--tint);padding:2px 9px;border-radius:5px}
+.nhrs{font-size:12px;color:var(--ink3)}
+.nmod h4{margin:4px 0;font-size:16.5px}
+.ndesc{margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.nlist{list-style:none;margin:0;padding:0;border-top:1px dashed var(--line)}
+.nlist li{border-bottom:1px dashed var(--line)}
+.nlist a{display:flex;gap:10px;padding:8px 2px;text-decoration:none;color:var(--ink);line-height:1.55}
+.nlist a:hover{color:var(--c)}
+.nlist .n{color:var(--c);font-family:var(--mono);font-size:12px;flex:0 0 auto;padding-top:3px}
+.nlist .t{font-size:13.5px}
+
+/* ============ 活页主体 ============ */
+.sheets{padding:26px 5vw 80px}
+.sheets-h{font-size:25px;margin:24px 0 4px 2.4vw}
+.sheets-s{color:var(--ink2);font-size:14px;margin:0 0 26px 2.4vw}
+
+.sheet{max-width:1000px;margin:0 auto 40px;background:var(--white);
+  border:1px solid var(--line);border-radius:16px;overflow:hidden}
+
+/* 页眉 */
+.sh{padding:24px 34px 20px;background:var(--tint);border-bottom:3px solid var(--c)}
+.sh-top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:10px}
+.sh-no{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--c);
+  background:rgba(255,255,255,.8);padding:3px 11px;border-radius:6px}
+.sh-meta{font-size:12.5px;color:var(--c);opacity:.9}
+.sh h3{margin:0 0 7px;font-size:clamp(20px,2.3vw,27px);line-height:1.32;color:var(--ink)}
+.sh-sub{margin:0;font-size:14px;color:var(--ink2)}
+
+/* 段落容器 */
+.sb{padding:8px 34px 4px}
+.part{padding:22px 0;border-bottom:1px solid var(--line2)}
+.part:last-child{border-bottom:none}
+.part-t{display:flex;align-items:center;gap:11px;margin:0 0 18px;font-size:17.5px;color:var(--ink)}
+.part-t span{width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;flex:0 0 auto}
+
+/* 任务描述 */
+.task-box{background:#F4F8FC;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+  padding:16px 20px;margin-bottom:18px}
+.task-box .task-lbl{display:block;font-size:14px;color:var(--accent);font-weight:700;margin-bottom:6px}
+.task-box b{color:var(--ink);font-weight:700}   /* 正文加粗：行内、深色，与全书一致 */
+.task-box p{margin:0;font-size:14.8px;color:var(--ink);line-height:1.9;text-align:justify}
+
+/* 学习目标 */
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.gcol{background:#FBFCFE;border:1px solid var(--line);border-radius:10px;padding:14px 18px;
+  border-top:3px solid var(--line)}
+.gcol h5{margin:0 0 9px;font-size:14px;color:var(--ink);padding-bottom:7px;border-bottom:1px dashed var(--line)}
+.gcol ul{margin:0;padding-left:18px}
+.gcol li{font-size:13.6px;color:var(--ink2);line-height:1.75;margin-bottom:5px}
+/* 三类目标：知识=蓝、技能=橙、素养=绿 */
+.gcol.g-know{background:#F4F9FD;border-color:#C6DDF0;border-top-color:#2E86C8}
+.gcol.g-know h5{color:#20699C;border-bottom-color:#C6DDF0}
+.gcol.g-know li{color:#2B5573}
+.gcol.g-skill{background:#FEF8F1;border-color:#F3DCC0;border-top-color:#E8890C}
+.gcol.g-skill h5{color:#B96C08;border-bottom-color:#F3DCC0}
+.gcol.g-skill li{color:#76501F}
+.gcol.g-quality{background:#F3FBF6;border-color:#C3E5D0;border-top-color:#27AE60}
+.gcol.g-quality h5{color:#1D7F48;border-bottom-color:#C3E5D0}
+.gcol.g-quality li{color:#2C5D42}
+
+/* 知识小节 */
+.ksec{margin-bottom:22px}
+.ksec:last-child{margin-bottom:0}
+.ksec h4{margin:0 0 12px;font-size:16px;color:var(--ink);padding-left:11px;
+  border-left:3px solid var(--accent);line-height:1.4}
+.kp{margin:0 0 12px;font-size:15.6px;line-height:1.95;color:var(--ink);text-align:justify}
+.kp b,.klist b{color:#0E5A8A;font-weight:600}
+.klead{margin:0 0 12px;font-size:15.8px;line-height:1.9;color:var(--ink);
+  background:#F7FAFD;padding:12px 16px;border-radius:8px}
+.klist{margin:0 0 14px;padding-left:22px}
+.klist li{font-size:14.6px;line-height:1.9;color:var(--ink);margin-bottom:7px}
+.klist.num{list-style:none;padding-left:0}
+.klist.num li{background:#FBFCFE;border:1px solid var(--line2);border-radius:8px;
+  padding:9px 14px;margin-bottom:7px}
+
+/* 表格 */
+.tbl-wrap{margin:16px 0 18px;overflow-x:auto}
+.tcap{font-size:13.8px;color:var(--ink2);text-align:center;margin-bottom:7px;font-weight:600}
+.ktbl{width:100%;border-collapse:collapse;font-size:13.6px;background:var(--white)}
+.ktbl th{background:#EDF3F9;color:var(--ink);font-weight:600;text-align:left;
+  padding:9px 12px;border:1px solid var(--line)}
+.ktbl td{padding:9px 12px;border:1px solid var(--line);color:var(--ink2);
+  line-height:1.7;vertical-align:top}
+.ktbl tbody tr:nth-child(even){background:#FBFCFE}
+
+/* 代码 */
+.code-wrap{margin:16px 0 18px}
+.ccap{font-size:13.8px;color:var(--ink2);margin-bottom:7px;font-weight:600}
+.code{background:#F7FAFD;border:1px solid var(--line);border-left:3px solid #5C589E;
+  border-radius:0 8px 8px 0;padding:15px 18px;overflow-x:auto;margin:0}
+.code code{font-family:var(--mono);font-size:13.8px;line-height:1.72;color:#1B3B5C;
+  white-space:pre;display:block}
+
+/* 公式 */
+.xlink{color:var(--accent);text-decoration:none;border-bottom:1px dashed currentColor;
+  padding-bottom:1px;font-weight:600}
+.xlink:hover{color:var(--c);border-bottom-style:solid}
+.lnkbox{background:#F4F8FC;border-left:3px solid var(--c);border-radius:6px;
+  padding:11px 16px;margin:14px 0;font-size:14.6px;color:var(--ink2);line-height:1.75}
+.lnkbox b{color:var(--ink)}
+
+.formula{background:#F0EBF9;border-radius:8px;padding:13px 18px;margin:14px 0;
+  font-family:var(--mono);font-size:14px;color:#4A3D7A;text-align:center;line-height:1.8}
+
+/* 提示框 */
+.note,.warn,.proto-box{margin:14px 0;padding:13px 18px;border-radius:8px;font-size:14.2px;line-height:1.8}
+.note{background:#EAF6EE;border-left:3px solid #27AE60}
+.note b{color:#1B7A45;margin-right:8px}
+.warn{background:#FEF3E2;border-left:3px solid #E8890C}
+.warn b{color:#A85E00;margin-right:8px}
+.proto-box{background:#F0EBF9;border-left:3px solid #8E6FC4}
+.proto-box b{color:#5F4B94;margin-right:8px}
+.note span,.warn span,.proto-box span{color:var(--ink2)}
+
+/* 图片 */
+.kfig{margin:0;background:#F8FBFD;border:1px solid var(--line);border-radius:9px;
+  padding:10px;text-align:center}
+.kfig img{max-width:100%;max-height:250px;object-fit:contain;display:block;margin:0 auto}
+.kfig figcaption{font-size:13.2px;color:var(--ink3);margin-top:8px}
+.kfig.wide img{max-height:none;width:100%}
+.kfig[style] img{max-height:none;width:100%}
+/* 设了 max-width 的图（窄图）：整块水平居中，两侧留白对称 */
+.kfig[style]{margin-left:auto;margin-right:auto}
+.mono{font-family:var(--mono);font-size:.93em;color:var(--accent);
+  background:#F2F7FC;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.kfig.wide{background:#fff}
+.svgfig{background:#fff;padding:14px 12px 10px}
+.svgfig svg{width:100%;height:auto;display:block;margin:0 auto;max-width:660px}
+.svgfig.wide svg{max-width:100%}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;
+  margin:16px 0 4px}
+
+/* 接线与步骤 */
+.sub-h{font-size:14.5px;color:var(--ink);font-weight:600;margin:16px 0 10px;
+  padding-bottom:7px;border-bottom:1px dashed var(--line)}
+.wire{margin:0 0 6px;padding-left:20px;list-style:none}
+.wire li{font-size:14.4px;line-height:1.85;color:var(--ink2);margin-bottom:7px;position:relative;padding-left:16px}
+.wire li::before{content:"▪";position:absolute;left:0;color:var(--accent)}
+
+.steps{display:grid;gap:10px;margin-top:4px}
+.step{display:flex;gap:14px;background:#FBFCFE;border:1px solid var(--line2);
+  border-radius:10px;padding:13px 17px}
+.step-n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.step-b > b{display:block;font-size:14.4px;color:var(--ink);margin-bottom:4px}
+.step-b p{margin:0;font-size:14.6px;color:var(--ink2);line-height:1.8}
+
+/* 验收表 */
+.atbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.atbl th{background:#EDF3F9;color:var(--ink);font-weight:600;padding:9px 12px;
+  border:1px solid var(--line);text-align:left}
+.atbl td{padding:10px 12px;border:1px solid var(--line);color:var(--ink2);line-height:1.7}
+.atbl th:nth-child(3),.atbl td:nth-child(3){width:66px;text-align:center}
+.atbl td.ck{color:var(--ink3);font-size:16px}
+
+/* 小结 */
+.sum-box,.hw-box{margin:0 0 13px;padding:15px 19px;border-radius:9px}
+.sum-box{background:#F4F8FC;border-left:3px solid var(--accent)}
+.hw-box{background:#FBF7EF;border-left:3px solid #CBA135}
+.sum-box .blk-lbl,.hw-box .blk-lbl{display:block;font-size:14px;margin-bottom:6px}
+.sum-box .blk-lbl{color:var(--accent);font-weight:700}
+.hw-box .blk-lbl{color:#9A7818;font-weight:700}
+.sum-box b,.hw-box b{color:var(--ink);font-weight:700}   /* 正文加粗：行内，不换行 */
+.sum-box p,.hw-box p{margin:0;font-size:14.4px;color:var(--ink);line-height:1.9;text-align:justify}
+
+/* 笔记 */
+.lines i{display:block;border-bottom:1px dashed var(--line);height:30px}
+
+/* 页脚 */
+.sf{display:flex;justify-content:space-between;gap:12px;padding:13px 34px;
+  border-top:1px solid var(--line);font-size:12px;color:var(--ink3);background:#FCFDFE}
+
+/* ============ 打印 ============ */
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .cover{min-height:auto;page-break-after:always;padding:40mm 18mm}
+  .preface,.guide,.toc{page-break-after:always}
+  /* 每份 HTML 只有一个 .sheet，不需要强制分页；
+     否则 </article> 之后的导航条会被挤到新页，产生空白页 */
+  .sheet{page-break-after:auto;border:none;border-radius:0;margin:0;max-width:none}
+  .pgnav-b,.side-btn,.side{display:none}
+  .code code{font-size:9pt}
+  .kfig img{max-height:150px}
+  /* 图和图注必须在一起：否则会出现"图在上页底、图注在下页顶" */
+  .kfig,.kfig.wide{page-break-inside:avoid;break-inside:avoid}
+  .sh{padding:14px 0 10px;background:#fff;border-bottom:2px solid #333}
+  .sb{padding:4px 0}
+  /* 页脚信息（模块名 + 活页 35/41）在页首标题区已有，打印时去掉，
+     否则它会单独占一页 */
+  .sf{display:none}
+  /* 学习笔记区整体不拆页：标题和横线必须在一起 */
+  .part{page-break-inside:avoid;break-inside:avoid}
+  .lines i{height:26px}
+}
+
+/* ============ 响应式 ============ */
+@media (max-width:860px){
+  body{font-size:14.5px}
+  .cover{padding:14vw 7vw}
+  .preface,.guide,.toc{padding:44px 7vw}
+  .sheets{padding:20px 4vw 60px}
+  .sh{padding:18px 20px 15px}
+  .sh-top{flex-direction:column;align-items:flex-start;gap:6px}
+  .sb{padding:6px 20px 2px}
+  .sf{padding:11px 20px;flex-direction:column;gap:3px}
+  .goals,.figrow{grid-template-columns:1fr}
+  .ktbl{font-size:12.8px}
+  .ktbl th,.ktbl td{padding:7px 9px}
+}
+</style>
+<style>
+.pgnav{max-width:1000px;margin:20px auto 0;padding:14px 20px;display:flex;
+  align-items:center;justify-content:space-between;gap:10px;
+  font-size:13.5px;border-bottom:1px solid var(--line)}
+.pgnav a{color:var(--ink2);text-decoration:none;padding:6px 12px;
+  border:1px solid var(--line);border-radius:7px;background:#fff;white-space:nowrap}
+.pgnav a:hover{border-color:var(--accent);color:var(--accent)}
+.pgnav .mid{color:var(--ink3);font-size:12.5px}
+.pgnav .off{color:#C3D0DB;border-style:dashed;pointer-events:none}
+.pgnav-b{max-width:1000px;margin:0 auto;padding:10px 20px 40px;
+  display:flex;justify-content:space-between;font-size:13.5px}
+.pgnav-b a{color:var(--ink3);text-decoration:none}
+.part,.ksec{scroll-margin-top:16px}
+
+/* ---------- 左侧导航栏 ---------- */
+.side{position:fixed;left:0;top:0;bottom:0;width:268px;overflow-y:auto;
+  background:#fff;border-right:1px solid var(--line);padding:16px 0 48px;
+  z-index:60;display:none;scrollbar-width:thin}
+body.nav-open .side{display:block}
+body.nav-open{padding-left:268px}
+.side-home{display:flex;align-items:center;gap:7px;margin:0 14px 14px;
+  padding:9px 12px;border:1px solid var(--line);border-radius:8px;
+  font-size:13.5px;color:var(--ink2);text-decoration:none;background:#FCFDFE}
+.side-home:hover{border-color:var(--accent);color:var(--accent);background:#F7FBFE}
+.side-home i{font-style:normal;font-size:15px;line-height:1}
+.side-t{margin:0 14px 8px;font-size:11.5px;letter-spacing:.14em;
+  color:var(--ink3);font-weight:600}
+.side nav{padding:0 8px}
+.side .sp{display:flex;align-items:center;gap:8px;margin:2px 0;
+  padding:7px 9px;border-radius:7px;font-size:13.2px;color:var(--ink);
+  text-decoration:none;font-weight:600;line-height:1.5}
+.side .sp:hover{background:#F2F8FD;color:var(--accent)}
+.side .sp b{flex:0 0 19px;height:19px;border-radius:5px;background:var(--tint);
+  color:var(--c);font-size:11.5px;font-weight:700;display:flex;
+  align-items:center;justify-content:center}
+.side .ss{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;margin:1px 0 1px 16px;padding:4px 8px 4px 11px;
+  border-left:1px solid var(--line);font-size:12px;color:var(--ink3);
+  text-decoration:none;line-height:1.45}
+.side .ss:hover{color:var(--accent);border-left-color:var(--accent)}
+.side .sp.act,.side .ss.act{background:#EAF4FD;color:var(--accent);
+  border-left-color:var(--accent)}
+.side .sf{margin:16px 14px 0;padding-top:12px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--ink3);line-height:1.7}
+.side-btn{display:flex;position:fixed;left:12px;bottom:16px;z-index:70;
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:#fff;box-shadow:0 2px 10px rgba(22,50,79,.14);font-size:17px;
+  color:var(--ink2);cursor:pointer;align-items:center;justify-content:center}
+@media (min-width:1280px){
+  .side{display:block}
+  body{padding-left:268px}
+  .side-btn{display:none}
+}
+@media print{
+  .pgnav,.pgnav-b,.side,.side-btn{display:none}
+  .sheet{page-break-after:auto;border:none;border-radius:0;margin:0;max-width:none}
+  body{background:#fff;padding:0}
+  .ksec,.part{page-break-inside:auto}
+}
+</style>
+</head>
+<body>
+<aside class="side" style="--c:#27AE60;--tint:#E8F6EE"><a class="side-home" href="index.html"><i>←</i>返回目录</a><div class="side-t">活页 18　本页导航</div><nav><a class="sp" href="#part1"><b>一</b>学习目标与任务描述</a><a class="sp" href="#part2"><b>二</b>知识链接与原理详解</a><a class="ss" href="#s0">18.1 主动权反过来了</a><a class="ss" href="#s1">18.2 硬件：LED 与蜂鸣器</a><a class="ss" href="#s2">18.3 代码：查询、分发、执行</a><a class="ss" href="#s3">18.4 调试与局限</a><a class="sp" href="#part3"><b>三</b>任务单与实操</a><a class="sp" href="#part4"><b>四</b>验收标准</a><a class="sp" href="#part5"><b>五</b>本节小结与延伸</a><a class="sp" href="#part6"><b>六</b>学习笔记</a></nav><div class="sf">串口接收数据：让电脑反过来控制板子</div></aside>
+<div class="pgnav"><a href="%E6%B4%BB%E9%A1%B517_%E4%B8%B2%E5%8F%A3%E5%8F%91%E9%80%81%E6%B8%A9%E5%BA%A6.html">← 上一页　串口发送温度：一个温度值，两</a><span class="mid">活页 18 / 共 41 个活页　·　<a href="index.html" style="border:none;background:none;padding:0;color:var(--accent)">返回目录</a></span><a href="%E6%B4%BB%E9%A1%B519_%E4%B8%B2%E5%8F%A3%E6%8E%A5%E6%94%B6%E6%8C%87%E4%BB%A4%E5%B9%B6%E5%9B%9E%E4%BC%A0%E6%B8%A9%E5%BA%A6.html">下一页 →　串口接收指令并回传温度（★请</a></div>
+
+<article class="sheet" id="p18">
+  <header class="sh" style="--c:#27AE60;--tint:#E8F6EE">
+    <div class="sh-top">
+      <span class="sh-no">活页 18</span>
+      <span class="sh-meta">项目 18　|　串行传输与帧结构　|　2 学时</span>
+    </div>
+    <h3>串口接收数据：让电脑反过来控制板子</h3>
+    <p class="sh-sub">第一次出现“指令”——收一个字符，做一个动作</p>
+  </header>
+
+  <div class="sb">
+
+    <section class="part" id="part1">
+      <h4 class="part-t"><span>一</span>学习目标与任务描述</h4>
+      <div class="task-box">
+        <span class="task-lbl">【任务描述】</span>
+        <p>前两页板子一直在<b>说</b>：发字符串、发温度。这一页要让它<b>听</b>——电脑发一个字符过去，板子照着做一个动作。技术上的转折点是：<b>接收和发送的主动权完全相反。</b>发送是“我想发就发”，接收是“<b>别人什么时候发，我不知道</b>”。所以接收必须解决一个问题：<b>怎么知道数据来了？</b>本页用的是最朴素的办法——<b>查询</b>：主程序盯着 <code>RI</code> 标志死等，等到了就取走、清零、按字符分发动作。四个命令对应四个动作：<code>'1'</code> 开灯、<code>'2'</code> 关灯、<code>'3'</code> 开蜂鸣器、<code>'4'</code> 关蜂鸣器。内容不复杂，但这是全课程<b>第一次出现“指令”这个概念</b>——一个字节触发一个确定动作，<b>这就是最小的一套命令集</b>。下一章讲的蓝牙、WiFi 控制，本质上都是把这一页搬到空中去。</p>
+      </div>
+      <div class="goals"><div class="gcol g-know"><h5>知识目标</h5><ul><li>说明接收与发送在“主动权”上的区别</li><li>描述查询方式接收的四个步骤</li><li>解释 RI 为什么必须软件清零</li><li>说明查询方式与中断方式的取舍</li><li>说出 LED 与蜂鸣器为什么都是低电平有效</li><li>指出单字节命令集的表达能力局限</li></ul></div><div class="gcol g-skill"><h5>技能目标</h5><ul><li>能写 while(!RI) 的查询接收</li><li>能用 switch 按字符分发动作</li><li>能按电路图接好 LED 与蜂鸣器</li><li>能用串口助手发字符验证四个动作</li></ul></div><div class="gcol g-quality"><h5>素养目标</h5><ul><li>建立“指令 = 字节 + 约定动作”的概念</li><li>理解“死等”与“被通知”两种机制的本质差别</li></ul></div></div>
+    </section>
+
+    <section class="part" id="part2">
+      <h4 class="part-t"><span>二</span>知识链接与原理详解</h4>
+      <section class="ksec" id="s0"><h4>18.1 主动权反过来了</h4><p class="kp">前两页都是板子主动发。发送时程序心里有数：<b>我什么时候发、发多少，全由我决定</b>。接收就不一样了——<b>数据什么时候来，完全由对方决定</b>，板子只能等着。</p>
+<p class="kp">这就带来一个必须回答的问题：<b>怎么知道“有数据来了”？</b>51 的串口给了两个标志位，一收一发：</p>
+<div class="tbl-wrap"><div class="tcap">表 18-1　串口的两个标志位</div><table class="ktbl"><thead><tr><th>标志位</th><th>什么时候置 1</th><th>谁清零</th><th>本页怎么用</th></tr></thead><tbody><tr><td><b>TI</b>（发送）</td><td>一帧<b>发完</b></td><td><b>软件清零</b></td><td>活页 16 用过，本页不用</td></tr><tr><td><b>RI</b>（接收）</td><td><b>收到完整一帧</b>（起始位到停止位都对了）</td><td><b>软件清零</b></td><td><b>本页靠它判断“来了”</b></td></tr></tbody></table></div>
+<div class="note"><b>提示</b><span><b>TI 和 RI 有一个共同点：硬件只负责置 1，清零必须由软件做。</b>活页 16 讲过漏清 TI 会导致“只发出第一个字节”；这里漏清 RI 的后果是<b>死循环</b>——<code>while(!RI)</code> 一看 RI 已经是 1，立刻通过，取走的还是同一个旧字节，动作被反复执行。</span></div>
+<p class="kp">知道了标志位，接收就有两条路可走：<b>查询</b>和<b>中断</b>。本页的程序同时写了这两条（一条被注释掉了），先看它们的差别：</p>
+<figure class="kfig svgfig"><svg viewBox="0 0 680 550" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 18-1　串口接收的两条路：查询（主程序死等 RI）vs 中断（硬件来通知）"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#7A8FA3"/></marker><marker id="arS" markerWidth="8" markerHeight="8" refX="1" refY="3.2" orient="auto"><path d="M7,0 L0,3.2 L7,6.4 z" fill="#7A8FA3"/></marker><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#C0392B"/></marker></defs><rect width="680" height="550" fill="#fff"/><text x="20" y="26" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.5" fill="#16324F" text-anchor="start" font-weight="700">等一个字节能怎么写：查询和中断，两条路</text><text x="20" y="46" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.4" fill="#7A8FA3" text-anchor="start" font-weight="400">本页程序同时写了两条（一条被注释掉），但只有一条真正在跑。</text><rect x="24" y="72" width="310" height="330" fill="#FBFDFF" stroke="#2E86C8" stroke-width="1.5" rx="8"/><text x="179.0" y="96" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.1" fill="#2E86C8" text-anchor="middle" font-weight="700">① 查询方式（本页实际使用）</text><text x="179.0" y="112" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="middle" font-weight="400">主程序自己盯着 RI 标志</text><rect x="40" y="128" width="278" height="54" fill="#fff" stroke="#2E86C8" stroke-width="1.2" rx="5"/><text x="179.0" y="150" font-family="Consolas,monospace" font-size="11.7" fill="#2E86C8" font-weight="700" text-anchor="middle">while(!RI);</text><text x="179.0" y="164" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="middle" font-weight="400">死等 RI 变 1</text><text x="179.0" y="175" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="middle" font-weight="400">（硬件收到一帧就置 1）</text><line x1="179.0" y1="182" x2="179.0" y2="192" stroke="#DCE5EE" stroke-width="1.4" marker-end="url(#ar)"/><rect x="40" y="194" width="278" height="54" fill="#fff" stroke="#E8890C" stroke-width="1.2" rx="5"/><text x="179.0" y="216" font-family="Consolas,monospace" font-size="11.7" fill="#E8890C" font-weight="700" text-anchor="middle">RI = 0;</text><text x="179.0" y="230" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="middle" font-weight="400">手工清零</text><text x="179.0" y="241" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="middle" font-weight="400">（和 TI 一样，硬件不清）</text><line x1="179.0" y1="248" x2="179.0" y2="258" stroke="#DCE5EE" stroke-width="1.4" marker-end="url(#ar)"/><rect x="40" y="260" width="278" height="54" fill="#fff" stroke="#17A2B8" stroke-width="1.2" rx="5"/><text x="179.0" y="282" font-family="Consolas,monospace" font-size="11.7" fill="#17A2B8" font-weight="700" text-anchor="middle">i = SBUF;</text><text x="179.0" y="296" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="middle" font-weight="400">取走接到的字节</text><line x1="179.0" y1="314" x2="179.0" y2="324" stroke="#DCE5EE" stroke-width="1.4" marker-end="url(#ar)"/><rect x="40" y="326" width="278" height="54" fill="#fff" stroke="#27AE60" stroke-width="1.2" rx="5"/><text x="179.0" y="348" font-family="Consolas,monospace" font-size="11.7" fill="#27AE60" font-weight="700" text-anchor="middle">switch(i){…}</text><text x="179.0" y="362" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="middle" font-weight="400">按字节分发动作</text><rect x="346" y="72" width="310" height="330" fill="#FBFDFF" stroke="#8E6FC4" stroke-width="1.5" rx="8"/><text x="501.0" y="96" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.1" fill="#8E6FC4" text-anchor="middle" font-weight="700">② 中断方式（源码里被注释掉）</text><text x="501.0" y="112" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="middle" font-weight="400">主程序干自己的事，硬件来通知</text><rect x="362" y="128" width="278" height="54" fill="#fff" stroke="#27AE60" stroke-width="1.2" rx="5"/><text x="501.0" y="150" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.3" fill="#27AE60" text-anchor="middle" font-weight="700">主程序 while(1){ 别的事 }</text><text x="501.0" y="166" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="middle" font-weight="400">不用管串口，随时可以歇着</text><path d="M 501.0 182 L 501.0 208" fill="none" stroke="#C0392B" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#ar)"/><text x="511.0" y="200" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#C0392B" text-anchor="start" font-weight="600">硬件触发</text><rect x="362" y="214" width="278" height="50" fill="#fff" stroke="#8E6FC4" stroke-width="1.2" rx="5"/><text x="501.0" y="235" font-family="Consolas,monospace" font-size="11.4" fill="#8E6FC4" font-weight="700" text-anchor="middle">interrupt 4</text><text x="501.0" y="251" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="middle" font-weight="400">串口中断（含收与发两个事件）</text><rect x="362" y="274" width="278" height="50" fill="#fff" stroke="#C0392B" stroke-width="1.2" rx="5"/><text x="501.0" y="295" font-family="Consolas,monospace" font-size="11.4" fill="#C0392B" font-weight="700" text-anchor="middle">if(RI){ … }</text><text x="501.0" y="311" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="middle" font-weight="400">★ 必须判断，否则发送完成也进来</text><rect x="362" y="334" width="278" height="50" fill="#fff" stroke="#17A2B8" stroke-width="1.2" rx="5"/><text x="501.0" y="355" font-family="Consolas,monospace" font-size="11.4" fill="#17A2B8" font-weight="700" text-anchor="middle">i = SBUF; RI = 0;</text><text x="501.0" y="371" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="middle" font-weight="400">取字节 + 清标志</text><rect x="20" y="420" width="640" height="112" fill="#F4F8FC" rx="7"/><text x="34" y="442" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.4" fill="#16324F" text-anchor="start" font-weight="700">两段代码都在源码里，但只能留一个</text><text x="34" y="462" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.1" fill="#41607C" text-anchor="start" font-weight="400">源码把查询方式写进了主程序，把中断方式注释掉了。两者都能用，但不能同时用——</text><text x="34" y="478" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.1" fill="#41607C" text-anchor="start" font-weight="400">查询方式里主程序 while(!RI) 死等，中断方式里 RI 会被中断先清掉，主程序就永远等不到。</text><text x="34" y="502" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.1" fill="#7A8FA3" text-anchor="start" font-weight="400">本页讲查询方式：它把“等待—取数—分发”三步全摊在主程序里，看得见、好理解。</text><text x="34" y="518" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.1" fill="#8E6FC4" text-anchor="start" font-weight="600">中断方式放到活页 19 讲：那时主程序要干别的事，不能死等。</text></svg><figcaption>图 18-1　串口接收的两条路：查询（主程序死等 RI）vs 中断（硬件来通知）</figcaption></figure>
+<div class="warn"><b>注意</b><span><b>查询和中断只能选一个，不能同时用。</b>因为 <code>RI</code> 只有一个：中断里先读了 <code>SBUF</code> 并清了 <code>RI</code>，主程序里的 <code>while(!RI)</code> 就<b>永远等不到</b>了；反过来如果主程序查询，中断又会来抢。<b>源码把中断那段注释掉，只留查询——这是对的。</b>什么时候该用中断？<b>主程序有别的活要干的时候</b>。本页主程序除了等串口没别的事，所以查询够用；活页 19 主程序要扫蓝牙、要刷显示，就必须换中断了。</span></div></section><section class="ksec" id="s1"><h4>18.2 硬件：LED 与蜂鸣器</h4><p class="kp">本页要控制两个东西：<b>八只流水灯</b>和<b>一个有源蜂鸣器</b>。两者都在板子上，接线是现成的。先看灯：</p>
+<figure class="kfig" style="max-width:480px"><img src="data:image/png;base64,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" alt="流水灯电路原理图，八只LED接P1.0至P1.7，低电平点亮"><figcaption>图 18-2　流水灯电路：八只 LED 分别接在 <b>P1.0~P1.7</b>，每只串一个限流电阻（红/绿 1K、黄 1K、蓝 4.7K，因为不同颜色的正向压降不同）。<b>接法是 VCC → 电阻 → LED → P1 引脚</b>，所以<b>引脚输出低电平时灯才亮</b>——记住这个，后面全用得上</figcaption></figure>
+<p class="kp">看图 18-2 的电流方向：电流从 VCC 出发，穿过电阻和 LED，最后流进 P1 引脚。<b>所以 P1 引脚必须输出低电平（接近 0V），电流才有“落差”能流过去</b>；引脚输出高电平（5V）时两端电压一样，电流不通，灯就不亮。<b>这叫“灌电流驱动”，也叫“低电平有效”。</b></p>
+<p class="kp">蜂鸣器更复杂一点，中间隔了一只三极管：</p>
+<figure class="kfig" style="max-width:420px"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAlgAAAHBCAMAAACCOTX4AAADAFBMVEX/////+/j/+vf++vj++vf++fb9+ff8+Pf89/X69vb59PT78/D38/T38fH08PL17+/y7vH37Onw7PDv6/jv6/Dv6+jw6ezs6O/v5ujq5u3n4+zw3dvk4Orj3+nf3Pnh3erg3Onh3dvf3Nnn29zc2ebh197q0c7Z1ubX1NrU0eDRzuPT0M3Nzc3lycbPzPnPzOHPzMniwb/fvLrNyuDKx9bIxd7HxNPDwNzAvdrCv8O/vPq/vNq/vLreube9uti7uNi7uMrDtMu2s9a0sdXWqafIpKyvrPqwrdOvrNKtqtGvrKquq6msqdGoptKlos+fnfuin8yopaOgncufncufnZuenMC4mp6cmr2amL7JkI7DhIKek7uSkOqUksaPjcORj42LisSIhsCFg7+CgL2Bf72AfryNi4mFg4G/fXx/ffx/fbx/fXx/fXu8dnV+fIJ9e5d8erp8enh7eZZ3dcF2dJ53dXN0cnGtbWxycIRwbqVvbfhvbbRubIOzZGOvXlxsap6pUlGnTUyfSUhnZ9RoZrFfXvtmZLBjYa9gXq1fXq1kY31bWqtjYWBdW1pPTv1YV6lUU6hPTqVMS6ROTYxPTUxFRKBHRUSgQD+fPj2fPTybNjWXLi6XLS2UKCiPHx5BQJE/Pv4/Pv0/Ppo/Pj09PJ06OZs6OVsvLv4wL8QzMpguLZYrKpQnJpIfH/wjIpAfH48dHY02NTQzMzIxMTAwLy8sLCsrKiopKCclJSQiISEfHx4eHR2LFxaHDw+DCAiBAgKAAAAfGlgZGV0YFyIXF5MVFYoUFHIjExIWFhUVFRQUExMTEhIPD/8LC/0QD88REYgPD4cNDYYKCoUHB4MFBYIEBIIDA4ECAoEKCkgSEREQEBAPDw8ODg4ODg0NDQ0NDQwNDAwMDAwMDAsLCwsLCwoLCgoKCgoKCgkKCQkJCQkJCQgJCAgICAgICAcIBwcHBwcHBgYGBgYQAAAFBQUFBQQFBAQEBAQDAwMDAgICAgIBAQEAAP8AALYAAIAAAEkAAABwaT4jAAAkzUlEQVR42u3df1BUR6Iv8NuSKCpLRJzCIOUP1tKNPhWT4uqyo1YJpQYVTYZ/sESiRiKiVfiHWOWUVsyiWReIQAFZ42pdI5QPVBxMNsEo5Pwz9VC5FwTF54+wa3jBJY8sl8t78NDb97zu82t+MKMMHmZg5vutXeacM8MB48fuPt19+vzTPyEIgiAIgiAIgiAIgiAIgiAIgiAIEvAhCPIKASwEsBDAQgALsBDAQgALASzAQgALASwEsAALASwEsBDAAiwEsBDAQgALsBDAQgALASzAQgALASwEsAALASwEsBDAAiwEsBDAQgALQQALASwEsBAEsBDAQgALQQALASwEsBAEsBDAQgALQQALASwEsBAEsBDAQjyL+QTPOnV35bYlgIXokFWpd+kd03xlL6KRbgMsRJdU0hJtO4cCVsAl7AjPbmVvBt+Zx7cmJxw5c6Ou9ouDK4KV9+btPnW2rvbs0ZQZQzlvGS1UNxc0osQKvExOuCEIh1eozBJu1KWEsQ129JOEeTPmpdwQ5PfCPhZqdy+dMWPFx8IXHsL6ck8TYAVgUgQhwbZ35rB8rE45Nq9uC3+Zfkb4PEw+cqTudY9gvWsNBayALLNY4aTtLBJ4RbjCztrHR9iXcaeE05PVKlGY4QmskCupBLACMrsFG5XDpzgjVjzZCrTTvGYUhLe1I2cTPIG142IwYAVmZtQJ+9Q2Vi1Hs9S+cgzjNeDnwhm7z3tSFUY1ryaAFaA5ItQq9VzKjclyERbmWFvWCQc9PKcKK5f3OgBWYIaVUCny1mmp6PpYuOH4gXnaBzyFFdu6ALACN18If1aa7lJj65Syq+VthwtHD2AFVXxKACtww9rmS6U6Ub48HARrxXBhraXWKyyUNl5JAqyA7HH4mLfTlc6ro85V4aLhVoWz1klppp+uiwSsgOxx+J5Vgiln5eu9g86N9zBBu270tPFOUBUGcqbXCWy48M+7tZrRqeY7I5z28IzltMC200J3AFag9jjcmLz0e6WfNKxOOGp7ax9Dtk8QFmkHZnw++eUnvEhztO25lJ4ArMAMa0UlHPlY3Tto19G+qG6R1If6+TjlwLijR4dwQitNVTerWimlTW8BVoD2OJyuW6G1qc4IN+bJm/Nu7FNGqg/Lssbtq33xWOEqKyM1m96NIpiajPB21ZlxttrujFC3m/kJS6k9Ijfot3wvfLHidfL60k9uLHrxmVbRe5sXlNCdBLAQQoJvOPQoTN5yVhBu3BDOaK34RUfrhLqzdXVHpr/sVOtKrljLkghgITxLE8KcxnFWJCTMsz8weWlCwoowgrt0EASwEMBCAAvx5MJwt0M++WSfw/7Qh6FnZvDExS0GLIR1MQgvyYyhnunYczWXz2VsWgxYgZ2w2pfAGvIF4bnnDmk4tmkmYAWyrLftc0QQjjgcGHKBxWEdy8g4dO6CDdflQzMBCyHyxPfdw/xWBitO3locl3GsQbF1YWs4YCH6wJJ1bf1MwXVsMWABlm6weNZ8JtM6FwdYgKUjLELCN10YdbQAyw9gscTJxdZnMwELsPSExbpOpS6uhq2ABVi6wmK0pFLrQhxgAZausFiFeJnTygAswNIXFiEZUiM+HLAAS19YZCa/QGyIAyzA0hcWIYd4obUJsABLZ1hkDe+MPwZYgKUzLLk6PAZYgKUzLBLOZ9d8Fg5YgKUvLHlC4AXAAiy9YUmyjgEWYOkNy9eyAMtfYUmyMgALsPSGJcnaBFiApTescNbr0LAYsABLZ1gknI1JXwgHLMDSGRZZ7LsGPGD5Myyy1WfNLMDya1iEzf1rmAlYgKU3LN7M+gywAEtvWCTuuaffAVhjNmzl5P8hDi//6TETVhleBqzAyCevBMvk2Q+b2eCTDnjA8kF+XVt7fpj5N88rNjYNviEcsBB921gsl31RZAGW/8Pa5IsiC7D8H5ZPiizACgBYm3xwYQhYAQCLNHh/YAewAgEWuzA8B1iI7rBmsu73mYCF6A2Lf9tWwEJ0h+X95jtgBQSscNZ8XwxYiN6w+I0VWwEL0R3WJm9fFwJWYMDi14WAhegOiw/rxAEWojusY14eLwSsAIHl7UYWYAUIrJle7skCrACBRbzcegesQIF1wbutd8AKFFjsbp01gIXoDivDu5eFgBUosDZ5d30QwAoUWHHe7W8ALMACLASwkNEGayZgISMBi3i36x2wAgjWc8BCRgJWA2AhaGMhuCoELMACLASwkDEAa413l08GLMxuACzk1eZjbQIsRHdY5zCDFMGcd2SswAr3bsc7YAUKrDW4rxAZCViHcCc0MhKwLmDtBmQEYIVjtRlkJGCtwfpYyAit6JcBWIjusLAGKTISsNZg1WRkJGCxgcJDgIXoDSscT6ZARgIWW7fhAgEsRG9Yl73+xBPACpDnFXr9EauAhSesAhYyLFjsNorneCY0ojusc95dcg2wfJf38jOHmX/zHNYa7/c1AJZvkiYOO//p8RK14Ze93jkKWD5K8SvB2kg8neHn9UtCwPJNMkXxvLeqwsXPvf8Ee8DyHaxMbzXez3n/AfaAFQCw2P3PXp4vA1iBAIt3YR0igAVY+sLizxi/QAALsHSGxT7dMBOwAEtnWGyiu1cfzARYgQErw2cNLMDyZ1hssowPxggBy99hcVcXwgELsPSF5WNXgOWnsLirBh+6Aiz/hMXb7ZcXE8ACLF1hHfNxPQhYfglr5gXfuwIs/4O1poH3M/jYFWD5HSw2sc8HN+UAlp/DiuPVYEMcASzA0hFWOG+1Pz8XTgALsHSEtbVhdFSDgOVXsDZdloqrmQSwAEs/WDKry2tGy58RsEY6byyMVjeN0a+NDKyZhyRWDRnhBLACI5OyO0Txm0R5p3jgSbX+sMI38SvB0cUKsEY6efJ9pgfkomrhY1FnWIu3fvZ8FLICrBFOtFiTvj7tvAbpvI6wwuO2ftYgq3r+2ZrR9icHrBFN8nUDf0kbEN/TDdbWuIyMjM/OPddyYWv46PuTA9bIXv/lEWUZkM4YvWA55PKxTTNH5Z8csEY0HymwyAGxfo7OsBrOHRqlqABrxPPe7Tnyxmt54rXf6ABrzfPL5w6xqnBT3Cj/kwPWiOaNR48OLJQ303va09/wGNbE4f3cYLfvhAKWf7TeRbFvury5sFhs87S7IdSyfarTERfUopTXBXtC5I2QqrXuzrj9y9mA5Q8xFudPUrcXZn/b6xms5bTqLSdE5avZ19lmO2/bmlcqsOgJeWMtzQpiL5FBg89YlDPeYb8wNioqatUf2O9YsoRtmczjAWss5leewTLTZZqoeBXNTkaGluziKSjctWtPTo55ivTWfPqm/JmT1nVr167daDnuJGsuCS3nzIO1sxJLoclkKmhZTkhLLtsqb1wAWP4/CB1iLVE337Lc2yBvlTA+oXSbtJ1zz77Om0sjpNfIu1nvsGTRHKmwnG+Oiox8pySSEOunx3O5x8J776rfc2UHrx8vsS9NqexLbgGqQv+FFVGQkyUVSBXUvEtJVlbWLrlcWtUYGhRBuQIy3mIiLmBllRUyUVMsRUHKYXNqag7dzoqn7fIHdzZPU7+nSoNlBaxAKbHebDrp6vAUsjKWwVoSSeLNvF7bEyofJbMZrNkTSZQl6l0zCSqoUvRE0eW8Bp0gwdrBW/rmS8QRVhX70ijBKgQs/4f1h6YopyPz5TIoi9xLJalNu07wgu0k/ZQf21i+PYtm7bAUTMhlzfuinXus85VvitRgXdlO1jatIqSgxNbG4o21Egvbai5iW5UlgOX3sFbRJGVr6olZylVi+Tu8JPuQtKQS0z352AYqVZFrm0LforNDLTuTePspwso1KQWfBquKVYVVXxJS/qn2Q6xSiVW5ejy5a2IXoOYPAMvfYUVZq7KUFFBLpHzwg7ubmYO3OKzNGizpZXWjVBVaNvBSLjjHevGSKivCAdY21iyz7NB+yk5+ITlrAS2b8mZoScUS1lEWBFh+DWtKBc3SakC6TtmacKk5OIi1g6iJJLXGStlBlTa9Aot/vqIwKuQ4LTNJBd00GdZEGVao/enUlDSv4rMSK3NJSJkZsPwZ1rSy3EY7WFq9lmohq3eQSQzWxvurpWTRIHtYG0nIrrJVpHDHlGXllFYt02CxC8VLDNb28qIrTfL1JYn/g1kqEXNpSVZWDisZT2YVWiybAct/Yc2/mEqsrmBNmE2KZrP2+AaSpFWFE+xhmUzm3/EyyMJaY6knIm1VoQKLRFRZVqknk7sn3rmzk3fgpxIM6fg7rI1lsaxdXaZ2YpltsFinQjkfvPmdXeN9kj2sbVNXxbNUfBkfv/O+ya6NFarAIrMZxJV2HWBvKYKPKx34gOW3HaRmEy+EXJZY7MKNdbq/S6NI6n3WbWres6uASv1Yq5siltD5EZb3yfKkZbGxZSVSAyxIuio0m0w57NpxQWuJSvUijVfPt65RuRIMyrKmhgCWP8OS57a4hjW1kV327bQS8j7rJH+fofpdllRixTenfki3pzYqXRSFuaydPknpx9o4e7aJsu5SU6R6lsJy9XQ5FlZzKp7WWZsKtq+NnQpYft2P5QJWROikXE6ihI+8LAlisCLUCVYbrFJVyBrr41eylJesXPVliSRrllQVFtlmYrGj5XKf/rQdjZdSk5K2W1cRc1ZSUlLqHUrvmyMBy79hlan9WDkqrNjcVvohK2DusHIpsrFk2vs0skCZqbBkPoe1gc+gWbd51fKykuUskfJY4XKH86ZWRpArvFNhftbxDScr586du5nGkpyLbGNu4aXtJlSFfg7LZXfDZsrmM2xuDCXjS+6YeFUYZd2pNetpRHBFvK0qZNqkEmsHb5SnFsgD27v2nDy5Y8JdfgnI+0LNvABcyWpUcwX/bG452liBCesdNkMrqIJZMlsWyG2stTRHg7UgPrdludRqlxrvqa1Zrk89i6rTbRRYU0iWDKsCsAITlonVWkmXQtjwHh+64bDYBC02yBeyLDWn3JKzOsRSkGqKX726vETuPp3iZhhyviOsqYAVOLCaNFgLbLCO02WRV5aQ1NxQ3gb/gMOKp3P57Pj7BSv5tOJP5TZSUa670/LBQXPzBBWWhdWOJ9jcQWljV2UlYPk9rGYZlik3p5wVUyoEGl+0iqzjemKLrrQ28v4nqSN97TvE/gadIrcz9jaXlRTe19gdl0usWSRHLrEuAZbfw2pROi4jimildj9XqOkku/CboCrb5u6bS4rcnje0hFZpE73M23mJaJpIjktTaUy/Ayy/h6VNQZj2foiLm734G0vcfnPqXPcnnm8K0e0ORsDyjxX9xkwAC7AAy1/yR1H8I2AhuqdQFAsBC9E9GffoIcBC9Ic1Wlb5B6xAgDV7T5ml2VqRE2t3LGI+YCGvBGuSudW6I3bWgtSLtOhNldWOpj2A5cuEnlCSk2Wy7xi0LaoSunHnHtPs0QtrQiEtl+9sCP6UVklbUSdaKAUsn2biOjOllXv27Mn5spWWqH6Wl1H1A5ubGo/nWGjOxNEK6wPaqM7bnFBOpXG+WamxzYDl60yhVB5Zm11BrdKgx+aLlKqwVtImduvm1Cpq9t1vuClDy788f/4vtj2+mmhoo+3uVLKaUmVA+Qpg+TxUHY+NaqHHJVgrzRqsQvmvbTttDvXV77fmuduwdzdSalu5b3yj+g8AsEYRLFJGK9U5cSqs3HvSX9u79n99owZWA3s3hzbbLdFYQisAa/TBKlf/WmywJsnt4lRK5/rsF+QrtB/7vVP4wa0SJfsJdsfpHcAadbDebFGbKzZYWll20Xe/YDh77s25/+aYf2ZPgzvH36yg5Q4rj9KJgDXKYE39klZNdQ2LFVjxPvwNeWW41REWe4Rzg/RwiUpaZvfJLCrf3AxYowKWecmSZRvMVloURVzCSr1Ps7zzu8RtdfkoEvYAuH/9Z3tXG5WKkJelFQ4l1t1ArApTjkg5vC9lhnIkLGHLbm1HyaKU3Vvefl3PX3X6whfDamlquk8t223LSTvACmLFwE4P1hR7472PMpOj3b9vfGGld2xIlaFaEbL1s6nV7oOF1BKIsBalfC/c2L374ClBODyZH0iorT18+Kxw2O45G9M/F04d/rNweoZuv6jho8eZL60Kt9P7K4lrWOy6a4MHPy750e28vOti3iQ3rORnl7gpsDQvL64Mf69WhGwJIUrtZhxbaEFgNt7PCEf5y9Ja4TB7WSHUMj9hZ4V92geC/ywcJOT1j4XTOpVZc/K7XjLrUoLFOq0tES5hbaOWdzz4eUbx0RyGuUbMdqnuG/bQ1GHAkirD+MEVIb9xkNpWp1pCqSkwYZ2WYZEtgsBIHZVFbRHqJqsfYNbC2Ms8QXhbJ1jJMe1DgEXmNtPCIBewFrRURXny84rFA/wlXex4wxUsY/bwYIWzyu+CXUV4QXuH3Ygz3tbbYJ0U2LAWCUICIUe+nydViIIwT6stZWvBgpCi22/63VBg8Su/VBewCps9m3+S3yc16NaL4kJ3z14aDiz+1vNDWkX4fLH2xvw7dJeyufo+VSvtK74cg/IhrHkSrMlhcpteKr7U5rz0dYb0vldhBRXRlgWDYM1XBhJJ4RBvm5s0XXkwqhitKyxySK0MeUVoPxK9zEpz+ej51A/vtqr/NCKbacmEQITFCqml2sFTwhnnzx0Ubkz2EqxJ6iB0ZCO9GKrBUrbMd+SN+fc963k/L35D9IWlVYYOFSGRlvGz0sqi8paWk0rhGmttZcPoLSWBB2vc58JZ7UowZVDpNOOwcHYR8RIs1uD9g7zFxnNLpqkd2MqErEtNZTzlTXc8WsScFViJOsNSK0PHilDOhPnHaevqEEICdmqyBCt40VGhTmubsy6IfY6dEmeF2oOTiXdgTbHeZ/+478h977mU3mNNk4Jmdog28nUNQu5SJR6t/sSePX+A6A1Lqgw3OleESkIqx27dpw+s72tr64Qbh9VG1bh9grB7nMNnwlakfCGcWeGtEkv/vHaAdXC8pj+s8Avs2fODKkIls6poQWggw/p80aJ5020HDgt1rlrprAdi6ZiFlSd2vkeI/rDIYnm2zGKXb0awPnjz9qyyAK4K7ZIi3HDZmBr3hXBqrMJKF+tjyLBhvTxu7/+a/8Hx49uXABbvdag762bohtWQwWMT1sKea3PICMJqIAT3Fb4M1tG6eU4fmL5Cu1QMG5uwitt/Q0YQ1r+uAayXwponbFGAadeIR5Suh31C7disCheK6Qowo+5trMCIDrD21cq9CvO+ZxXi5C0Jcs8oL6nGnZFGqfWCle29/yzZbfIY4cIBtz3vbwCW3rDCaoXTdj1UZ2r/xHOqtnacOi49o1b4OJi8vk84q1tN+OsOsTTYa/9Zvn18XsrjJ647HNgg9G8BS2dYR+oEQaj7Qt2dzHelfCGN8sjzGk4JZ4+eFY5O1+nX/O2tfjZTpavU3fszLzwfTi7PdH26X/WKSqpdN8D4W7eNgOXFqclLlQvEGQkJK6YTL95bPKyMyKIvw4P1zrY9O+KV8ZxZS3iWm6cO2mH3R+/5IBZz3gFriHnzS1pmPtlijVdmZ0mxDNoJymqtzCqkJW8C1ihecSpj9MAaXy5Nx4ptvSvdUXupzMwjzyO13/lQGktMpRXBgAVYQ8gy2jJJLp2kmX0t9tPz7XYiW6RVHcZfoSbAAqwhxKRUe2ZaKD250narkcPOB8rNPMdpmd/B2kN9lv8SX5CO33v8Zz/0whO+Snr/u4e/yjoq8ymQFjRZRkPsCzPbTgEtUW69bQn2N1hXfAeLvvAvs3A4ixePVP6nh7/KtGZawW4vmt8izatOspC5q2KV6TP2O5eUJ8it9uHqJiNWYjWNzhLrv0ZTidXhaYnFKjlqMcVbmqSrwp1V5Y0X77dkBTvvNCn3cr9D6Uq0sdDGGkq281muVXI3wqctpmAy9wr91HlHXTpyAaXrAAuwhpIFlXx29SWphtv4Lv+6Qa7v7HYmqHeMzKV0I2B5CdaxOE9zbBTBMrVeXBD7JaVW2wK8Ia10h9NOq1JisVtH1gIWet6H0I91vyVKXrikxH4JhxNOO422NtZywPJGNg0T1tZRAquI5qrDN5HawUv0JHHcqZSbXexhvXQ2YHl7TWIPsjV8lMC6otR6rCkVS4JiJyqFFOuGd9jJ1fqx7qDnPfAyDFgVyiINayl7OvNmubdqKqWbieOOiTZKS4ecoEWABVhDSBa9NEEe0qnkfO7wtZg20ztTnHamNEr9VyFWn655CVhjB9Y09mwDVuXFt9xljfLQKpo7nsy2SOvmOOyQJFoxhbfxCwhgAdZQEllALUUVtFK62IsqopdKWqzyDAaHHZJktRZWtponARZgDZXW6vfXaYt4zX43adlElzuTVm5eG0EwgxSwCOa8j3lYyqJF8hPmkoj6uLlVgAVYrxDtKXLrdrKpApv5/JOJGy/RqtS5gAVYw479U+TIHWXeEll9r2yaL6rCyy/pmY0DrDEDy+4pcmzektzfGN9cFOqTNtZLg7Ubxk5Mg2Al3c0NHl2PJhzZ0W/A8g6s1PvmIOKbq8IXV4XnAGssw9qhrZw+2hrvGYA1dmEFmWnVRMACLL1hHW+kvnqsA2D5Maxmy9wcX83fBSw/hsWeycQWTW+cBViApftV4VvNtHwiYAGW7v1YJt80swDL32GxtQ580sxy8+hewPIbWFOv0EYf3M4SHkcAy69ghTrBIrH3aEWIf9y3DVi+iu0pclGttER5EO4OSosiAAuwhh27p8hZ77GtZvnWzvEl8kPmRhcsSg8B1tjLNClKtTjJtjlqUjic1bwAC3lZ/iiKfwQsRPdkil5+9iJgARZgIYAFWIAFWIAFWAhgARZgARZgARYCWIAFWIAFWICFABZg+S+sGOcD+42enaA0GbAAa3DEekdIMe09eQYPvt/Y2X41GrAAaxAssaPUHkZ2t/jL3z2QktkuPhPdvGfYrxE1pEkv0bYjMYmA5d+wxIF6u/16Uey8qcIaQq1YLT67luiuNOvtSldc1fSXclLGvk7lSExHZz5g+TWs/qd2fmLaRLFeLVWKxfwhfH93jNtq8pbYrjzj8xex41t2WuND8W/KkQGxqxSw/BfWLfFH+5Nmd7G/72w5pd1i5wtkvcertcQH7emqya+cm/HGerH9+rc811mF2RktUXskH7nNHoHdAVj+C+sbR1i3eFFiHw1LTL1a4+XVSEVads+tZGPps2+NSjqe9TjJiqkXn8ilofGBKPKCzXhTfCgfyRbFmwbAChRYyW2skFKgZPawQsV2hWj8R2epdDy9s6+DIznADQ70awTZVu96x5M7wFLKMBusv6CNFTCwvmI+lCaWoZ61gvbb1WsPRQ3Rs59ZtbafbWTbUtwm9v495iWwDIAVkLBYgdXz9wG5XZX/QOyttm8w3Rbb8veynBfFrmqDDMvu/eSH4iPjoJa9EywCWIEC6y8yrGiDXJ50HVjf/4T3OSU+Zj1cBsdLvB+Myq9xnb/u5bCif1Iry8wusd250fTEDpb0PTH2baxvAMt3ec24PzttzojA+qjGqMGK6eQN8r0P+2sIOS92JpPoDud+BNbu1mDdVl5FYujo75IbVk4F2KCq8Lqi0wbrO8Dyftafv/512mvkjVLepOlNGwlY2eJP57Ozb4tPq7NZJ0NPjSGaFUWMV3TvQEdiTY/Ya3TuO9BgSYIyn/HXtHqxfy+RekplO3ZhJWDHd9/wfPejeD1aBvaTfOS2C4eANeL5SGoj55E89vXRM+WiX2dYB2xXc2If+9/+0gG53X6ga4B1aPYnk5fA6pdevx0Qew7I7X7nRhMr5LqUH9Ilj0myK4AuW1cGYHk7v+7tLd6f3y4ae68lTiJvvHe9Plh/WKzuqjEar4k/sv4FUfypdK9W913tZuM6B8jLYPVJr8bHsqgO/g9hUM+7rSr8qT5d+vCP+ckGqbxsbwcsbydZ+iuec+1qm9y8+k3vb/WHxRrfX6ttLFYuGsV/KK5iap6KYrvTrAe3sFif6rO98qDjR86wHqj1qbG7S+xvrzYYe8VS8em/F0eT5PPJBsDy+vWffMW/XsxWDpx/T39YmU6wkhVXyZ19Yke32N+dH+3UEneC1Su/HujvZh80tDk3yhgnsV6pT6PTE39gbcXO6EQDyb+lGjTsNQCWd2HJlcqkJ+tHEtYze1iPFRWG/CfiwC/peb+I4o9d55NfBKtH6fTM5IcT2ShgzAtmEX7LPv24WoLEZfVIUx4cOsoAa+Tz3m25sMhbKO//tt84ArAGXMAy1reLPV9lG8j6f7C2effNzupMtSRzAyt6v/SB6j5RfFHlzlpit9QR7fw26bPVneL/zgcsb8bQ9nDvHG0vOL390a9GGpaExlDa9qzn9no2j+qAwVD9i3Tp9tebvaUvgpUs9t5kR9j8GPtpXdHVVx3SyS4HRG2P9b1evVrDmvuDpk8A1gi33lmj5w1le06N0iTRG1a/PazrRtbk6ezte5gmXc11dx0gxr/0cFl/q1/vGla3/Jpcf1vuUbCvNw01A8/6HKZJdEm7yqB1J//S9uDBgzYxBrC8WhlWFwdrTeD+7NdGHlbi3g6x/5Y0dZhdAIpdNbzhVN/b/yDfXRurW6380njfVLfjtD1DaV6yOqHG+HWb2FcjbRWLYprRISixfJbo6SMypOMIq/5/iWKx8rcczXrMpevR5Kft+aXkpbBI5qPubmnMMMblfRj5t8WBa8o718TONIKbKfx5ENqxjVX/TXpiphpmKJ+9ZLMuBBWEi34sGyxDqdwplSzWuJinzK4CB75TT2O4LT44HwNY/gzLobvhZhobP3r2TJ2PLk8j/fnp094aN7AMpazRdMAxrBe0c9CdFWz+Td81W0kW0yk+/CnTAFj+C8thSOcBO3VeZ/V+qcQS5RJLSprdBPbv+Gz1WzKsNNF5FrM87OjU6WAobRf7zts7MnzXJ96uT4sGLD+FtVe7XYb/vy3TYYLeD4Pu/GKwuh2Gj4u7+msc2+HMp3gzxum7nopdTmOIhmJ2orZfavYmGgDLD2GxQeib2dm3xA42bUZ0bFKrsPKSXc/Hkkul/I5o5+43UdzvwKr6J7H/l/XSvascnEE530c9vM7tqv938drX1dGA5V+wDtiPFXY73FevwCp+2pvscgapmz52Pk0mzZ7V426x73oiL8u+7e5K5Hew1st9EMlPOtXp86IRsPwLVrbYf1WBFZMdo0wlVttKP/OXH9m4cbLdnHcF1v/r3D/oZFLZxj7SbrSx+oH1r3b0ymfskU7FPvB3uwqY9+tXJ6Iq9DdYfbwW4rAMonJ7TXLPwzZRmvfXobamrtvNgZFhxbhYXqa4+/+wo5kPxQdGZY0G1sfa0cXO8o+vpDBJP8cQ4yPxYY18gL3f1zbwJBttLL+DZUzUbqYoHeiKUY5Fu228PxQ7lIHqTOewe6ZFJovN0HqiFGBMZJ6RsInV36qV66NEaZ6fOs2LNetEY34+Gu9+fZdOdJc2y8/5qvAj9bixr+eqQWn19/Y/c+pn6OsbENeXaq2vmPRoRY8NFivSWIllDwvdDX5/+9f+TvEXgytYxf9XKcvYdZ12+ZYvfpW3d1CxlRlzVXNkuz6wwcqUSj3AChxY+XuLv+OtqfS9akTl3tS9vI7rihnqudhZzjv3aGiwfsiU2mmAFQCwDMa0vC6x9/EAa6w/YRduz2w96Gqf+pMffujtjB76WlvZbmH9FbACApYh76vO7gf84u9WV01adDTrD/j66l/yM6Vep3qxLc3tzBa3iWkXexPdVoW8xkUby/9hRcsl0qOuanliwjVxIM1uenub0fNTpv9Vmzlvg3UrUxl97MyUrwqVQchqwPLTqpC118UH7dlqNbd/4Get9c7mY9V7ACvmq7xEI1/8kc32c+6DVavXZ2IPh/U3+3HresDyR1iGWx3tduMvhgMx9uPNnsBKFJ+117OVADulMSInWFqJNcBhtduXWNcByy8b74nV7i73GKxbaZ5Uq+cfywVRvxPHfLs2Fh+eduwgvQ1YAfZkCjaY3ObZTzK28zHBPueO9Ktip1KGiU+vxUiNd3UwMbuvC6smBxys2w6zFIbUzupSlmNzSOktdV33dKN8X8hNtT8ixuUd9oDl37DEW+kGD7+nVLsV40Xtuhg8mWIUJtu5/3GkYhhGX4MhGo88GathTeFigqd/IXrn4H/8x0HAQnTPbkHYDVgIYAEWYAEWYAEWAliABViABViAhQAWYAEWYAEWYCGABViABViABVgIYAEWYAEWYAEWAliABViABViAhQAWYAEWYAEWYCGABViABViABVgIYAGW1xOWstt9/iQIf3rB2wmAhbjLaeEVshuwEDc5+yqwDgIW4iYzdg8/KWGAhSCAhQAWAlgIAlgIYPlJEoZ+NTgDsJAhdzt40H11GrCQoSasduiwjgAWMnRZbw85aGMhCGAhgIUAFoIAFgJY/nt1eORPbpICWMjwk+C+/wqwkOFnhtue0qOAhSCAhQAWAlgIAlgIYCGAhbxS3lb6HU6HARZCdF0RRM7bgIXomEWn/blfFLAQwEIAC0EACwEsBLAQBLAQwEIAC0EACwEsBLAQwAIsBLAQwEIAC7AQwEIACwEswEK8AgtBEARBEARBEARBEARBEARBEARBkIDJ/wdQ/nb4i7GA3wAAAABJRU5ErkJggg==" alt="有源蜂鸣器驱动电路，P2.3经1K电阻驱动8550三极管"><figcaption>图 18-3　有源蜂鸣器电路：<b>P2.3</b> 经 <b>R12（1K）</b>基极限流电阻，驱动 <b>Q1（8550 PNP 三极管）</b>，由 Q1 控制蜂鸣器通断。<b>P2.3 输出低电平时 Q1 导通，蜂鸣器得电发声</b>——和 LED 一样是低电平有效</figcaption></figure>
+<p class="kp"><b>为什么要加三极管？</b>因为蜂鸣器的工作电流通常几十毫安，而单片机一个 IO 口<b>最多只能灌 10~20 mA</b>，直接接会拉不动，甚至烧坏引脚。三极管在这里当“开关”，<b>用很小的基极电流去控制较大的集电极电流</b>。活页 5（负载驱动）专门讲过这个，此处不再展开。</p>
+<div class="tbl-wrap"><div class="tcap">表 18-2　两个器件的有效电平正好一致</div><table class="ktbl"><thead><tr><th>器件</th><th>接在</th><th>驱动方式</th><th>开（有效）</th><th>关（无效）</th></tr></thead><tbody><tr><td><b>八只流水灯</b></td><td><b>P1</b>（P1.0—P1.7）</td><td>P1 口直驱，灌电流</td><td><b>写 0</b>（引脚低）</td><td>写 1（引脚高）</td></tr><tr><td><b>有源蜂鸣器</b></td><td><b>P2.3</b></td><td>经 Q1（8550）驱动</td><td><b>写 0</b>（P2.3 低）</td><td>写 1（引脚高）</td></tr></tbody></table></div>
+<div class="note"><b>提示</b><span>两者都是<b>“0 = 开、1 = 关”</b>，规律完全一致，<b>不用分别记</b>。发现这一点可以少背一半东西。另外注意蜂鸣器是<b>有源</b>的——只要通电就自己响，不需要程序给它送方波（无源蜂鸣器才要）。<b>所以本页的 BEEP 只是“通/断”两态，不涉及频率。</b></span></div>
+<div class="proto-box"><b>协议视角</b><span>为什么这一页要专门讲清楚“有效电平”？因为在协议层面，<b>同一个字节在不同设备上含义可能完全相反</b>。本页 <code>0x00</code> 意味着“全部打开”，而如果换一个高电平点亮的电路，<code>0x00</code> 就是“全部关闭”。<b>字节本身没有意义，意义来自硬件约定。</b>活页 11 讲红外时提过“同一个 0，避障是有障碍、循迹是白地”，这里是同一件事的第二次出现。</span></div></section><section class="ksec" id="s2"><h4>18.3 代码：查询、分发、执行</h4><p class="kp">主程序只有三层，全在一个 <code>while(1)</code> 里：</p>
+<ul class="klist"><li><b>第一层 等待</b>：<code>while(!RI);</code> —— 没有数据就一直转圈</li><li><b>第二层 取数</b>：<code>RI=0;</code> 再 <code>i=SBUF;</code> —— 清标志、取字节</li><li><b>第三层 分发</b>：<code>switch(i)</code> —— 按字符决定干什么</li></ul>
+<div class="code-wrap"><div class="ccap">代码 18-1　主函数：查询接收 + switch 分发</div><pre class="code"><code>#define LED P1              // 八只流水灯挂在 P1 口
+sbit BEEP = P2^3;           // 有源蜂鸣器挂 P2.3
+
+uchar i;
+
+void main()
+{
+    Init_UART();            // 串口初始化（与活页 16 完全一样）
+
+    while (1)
+    {
+        while (!RI);        // ① 死等：RI 变 1 说明收到一帧
+        RI = 0;             // ② 手工清零（硬件不清！）
+        i = SBUF;           // ③ 取走字节
+
+        switch (i)          // ④ 按字符分发
+        {
+            case &#x27;1&#x27;: LED = 0x00; break;    // 开灯：八脚全低
+            case &#x27;2&#x27;: LED = 0xFF; break;    // 关灯：八脚全高
+            case &#x27;3&#x27;: BEEP = 0;   break;    // 开蜂鸣器：P2.3 低
+            case &#x27;4&#x27;: BEEP = 1;   break;    // 关蜂鸣器：P2.3 高
+        }
+    }
+}</code></pre></div>
+<p class="kp"><b>注意 <code>case</code> 后面写的是字符 <code>'1'</code> 而不是数字 <code>1</code>。</b>两者字节值差很多：字符 <code>'1'</code> 是 <b>0x31</b>，数字 <code>1</code> 是 <b>0x01</b>。串口助手在<b>文本模式</b>下发的是字符，所以要用 <code>'1'</code>。<b>如果写成 <code>case 1:</code>，发字符 '1' 永远匹配不上</b>——这是本页最容易犯的错。</p>
+<div class="warn"><b>注意</b><span><b>还有一个细节：<code>switch</code> 里没有 <code>default</code>。</b>意味着收到别的字符（比如误按了空格、或者回车 <code>\r</code>）时<b>什么都不做</b>，循环继续。本页这样写没问题，<b>但要注意串口助手如果勾了“发送回车”，每发一个命令实际上会多发一个 0x0D</b>，那个字节不匹配任何 case，被静默丢弃——<b>现象是“能用，但收到了多余字符”。</b></span></div>
+<p class="kp">串口初始化和上一页一模一样，这里只提一处不同：</p>
+<div class="code-wrap"><div class="ccap">代码 18-2　串口初始化（唯一的不同：本页真的用到了 ES）</div><pre class="code"><code>void Init_UART()
+{
+    PCON &amp;= 0x7F;      // 波特率不倍速
+    SCON  = 0x50;      // 串口方式 1，8 位，REN=1（允许接收）
+    TMOD  = 0x20;      // T1 方式 2，8 位自动重装
+    TH1 = TL1 = 0xfd;  // 9600 @ 11.0592MHz
+    TR1 = 1;           // 启动 T1
+    ES  = 1;           // 允许串口中断
+    EA  = 1;           // 开总中断
+}</code></pre></div>
+<div class="note"><b>提示</b><span><b><code>ES=1</code> 和 <code>EA=1</code> 这两句在本页其实“没用上”，但必须留着。</b>因为中断函数被注释掉了，中断即使使能也不会进——可一旦你以后想把接收改成中断方式，<b>这两句没写就得再回来补</b>。源码保留它们是对的：<b>使能位和是否使用是两件事</b>。不过更严谨的做法是把注释掉的中断函数保留成空函数，避免“中断使能了但没有服务函数”这种悬空状态。</span></div>
+<p class="kp">四个命令的完整映射关系，一张表看完：</p>
+<figure class="kfig svgfig"><svg viewBox="0 0 680 598" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 18-4　四个命令的映射表：字符、动作、执行语句、电平、现象"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#7A8FA3"/></marker><marker id="arS" markerWidth="8" markerHeight="8" refX="1" refY="3.2" orient="auto"><path d="M7,0 L0,3.2 L7,6.4 z" fill="#7A8FA3"/></marker><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#C0392B"/></marker></defs><rect width="680" height="598" fill="#fff"/><text x="20" y="26" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.5" fill="#16324F" text-anchor="start" font-weight="700">四个字符，四个动作 —— 这是最小的一套“指令集”</text><text x="20" y="46" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.4" fill="#7A8FA3" text-anchor="start" font-weight="400">全部逻辑就是一张 switch 表。注意 LED 与 BEEP 的“有效电平”正好相反。</text><rect x="24" y="76" width="632" height="30" fill="#EEF3F8" rx="4"/><text x="46" y="96" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.9" fill="#16324F" text-anchor="start" font-weight="700">收到字符</text><text x="170" y="96" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.9" fill="#16324F" text-anchor="start" font-weight="700">动作</text><text x="300" y="96" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.9" fill="#16324F" text-anchor="start" font-weight="700">执行语句</text><text x="460" y="96" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.9" fill="#16324F" text-anchor="start" font-weight="700">电平</text><text x="572" y="96" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.9" fill="#16324F" text-anchor="start" font-weight="700">现象</text><rect x="40" y="124" width="56" height="34" fill="#F7FAFC" stroke="#17A2B8" stroke-width="1.4" rx="5"/><text x="68" y="147" font-family="Consolas,monospace" font-size="18" fill="#17A2B8" font-weight="700" text-anchor="middle">'1'</text><text x="40" y="168" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="start" font-weight="400">0x31</text><text x="170" y="140" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.4" fill="#16324F" text-anchor="start" font-weight="700">开灯</text><text x="170" y="156" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="start" font-weight="400">低电平点亮</text><text x="300" y="144" font-family="Consolas,monospace" font-size="11.2" fill="#17A2B8" font-weight="700">LED = 0x00;</text><text x="460" y="144" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.9" fill="#17A2B8" text-anchor="start" font-weight="600">P1 全低</text><text x="572" y="140" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.3" fill="#16324F" text-anchor="start" font-weight="400">八只灯全亮</text><rect x="24" y="174" width="632" height="58" fill="#FAFAF8" rx="4"/><rect x="40" y="186" width="56" height="34" fill="#F7FAFC" stroke="#7A8FA3" stroke-width="1.4" rx="5"/><text x="68" y="209" font-family="Consolas,monospace" font-size="18" fill="#7A8FA3" font-weight="700" text-anchor="middle">'2'</text><text x="40" y="230" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="start" font-weight="400">0x32</text><text x="170" y="202" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.4" fill="#16324F" text-anchor="start" font-weight="700">关灯</text><text x="170" y="218" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="start" font-weight="400">高电平熄灭</text><text x="300" y="206" font-family="Consolas,monospace" font-size="11.2" fill="#7A8FA3" font-weight="700">LED = 0xFF;</text><text x="460" y="206" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.9" fill="#7A8FA3" text-anchor="start" font-weight="600">P1 全高</text><text x="572" y="202" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.3" fill="#16324F" text-anchor="start" font-weight="400">八只灯全灭</text><rect x="40" y="248" width="56" height="34" fill="#F7FAFC" stroke="#E8890C" stroke-width="1.4" rx="5"/><text x="68" y="271" font-family="Consolas,monospace" font-size="18" fill="#E8890C" font-weight="700" text-anchor="middle">'3'</text><text x="40" y="292" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="start" font-weight="400">0x33</text><text x="170" y="264" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.4" fill="#16324F" text-anchor="start" font-weight="700">开蜂鸣器</text><text x="170" y="280" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="start" font-weight="400">低电平导通</text><text x="300" y="268" font-family="Consolas,monospace" font-size="11.2" fill="#E8890C" font-weight="700">BEEP = 0;</text><text x="460" y="268" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.9" fill="#E8890C" text-anchor="start" font-weight="600">P2.3 低</text><text x="572" y="264" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.3" fill="#16324F" text-anchor="start" font-weight="400">响</text><rect x="24" y="298" width="632" height="58" fill="#FAFAF8" rx="4"/><rect x="40" y="310" width="56" height="34" fill="#F7FAFC" stroke="#7A8FA3" stroke-width="1.4" rx="5"/><text x="68" y="333" font-family="Consolas,monospace" font-size="18" fill="#7A8FA3" font-weight="700" text-anchor="middle">'4'</text><text x="40" y="354" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="start" font-weight="400">0x34</text><text x="170" y="326" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.4" fill="#16324F" text-anchor="start" font-weight="700">关蜂鸣器</text><text x="170" y="342" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.8" fill="#7A8FA3" text-anchor="start" font-weight="400">高电平截止</text><text x="300" y="330" font-family="Consolas,monospace" font-size="11.2" fill="#7A8FA3" font-weight="700">BEEP = 1;</text><text x="460" y="330" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="9.9" fill="#7A8FA3" text-anchor="start" font-weight="600">P2.3 高</text><text x="572" y="326" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.3" fill="#16324F" text-anchor="start" font-weight="400">不响</text><rect x="20" y="372" width="640" height="104" fill="#FDECEA" rx="7"/><text x="34" y="394" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#C0392B" text-anchor="start" font-weight="700">为什么“开灯”是 0x00，“关灯”是 0xFF？—— 低电平有效</text><text x="34" y="414" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.1" fill="#41607C" text-anchor="start" font-weight="400">流水灯是 P1 口直驱，接法为 VCC → 电阻 → LED → P1 引脚。所以引脚输出低电平时，电流才从 VCC 流过 LED 到地，灯亮。</text><text x="34" y="430" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.1" fill="#41607C" text-anchor="start" font-weight="400">全部写 0x00 = 八只脚全低 = 八只灯全亮；写 0xFF = 八只脚全高 = 全灭。</text><text x="34" y="452" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.1" fill="#41607C" text-anchor="start" font-weight="400">蜂鸣器同理：P2.3 低电平经 Q1(8550) 导通，蜂鸣器得电发声。</text><text x="34" y="468" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.1" fill="#C0392B" text-anchor="start" font-weight="600">所以四个命令都是“0 = 开、1 = 关”，规律完全一致，不用分别记。</text><rect x="20" y="494" width="640" height="86" fill="#F0EBF9" rx="7"/><text x="34" y="516" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.4" fill="#8E6FC4" text-anchor="start" font-weight="700">这套东西已经是一套“指令集”了</text><text x="34" y="536" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.1" fill="#41607C" text-anchor="start" font-weight="400">四个单字节命令，每个命令触发一个确定的动作，接收方按字节值查表执行 —— 这就是最朴素的协议。</text><text x="34" y="552" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.1" fill="#41607C" text-anchor="start" font-weight="400">它的局限也很明显：只能表达四个动作，没法带参数（比如“亮度调到 50%”就说不出来）。</text><text x="34" y="570" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="10.1" fill="#8E6FC4" text-anchor="start" font-weight="600">活页 19 会把它扩成多字节指令，加参数、加校验 —— 那就是自定义协议了。</text></svg><figcaption>图 18-4　四个命令的映射表：字符、动作、执行语句、电平、现象</figcaption></figure>
+<div class="tbl-wrap"><div class="tcap">表 18-3　命令与动作对照（与图 18-4 同一内容，便于抄写）</div><table class="ktbl"><thead><tr><th>发送字符</th><th>ASCII</th><th>动作</th><th>代码</th><th>现象</th></tr></thead><tbody><tr><td><code>'1'</code></td><td>0x31</td><td>开灯</td><td><code>LED = 0x00;</code></td><td>八只流水灯<b>全亮</b></td></tr><tr><td><code>'2'</code></td><td>0x32</td><td>关灯</td><td><code>LED = 0xFF;</code></td><td>八只流水灯<b>全灭</b></td></tr><tr><td><code>'3'</code></td><td>0x33</td><td>开蜂鸣器</td><td><code>BEEP = 0;</code></td><td>蜂鸣器<b>响</b></td></tr><tr><td><code>'4'</code></td><td>0x34</td><td>关蜂鸣器</td><td><code>BEEP = 1;</code></td><td>蜂鸣器<b>不响</b></td></tr></tbody></table></div></section><section class="ksec" id="s3"><h4>18.4 调试与局限</h4><div class="code-wrap"><div class="ccap">代码 18-3　被注释掉的中断方式（对比参考）</div><pre class="code"><code>void UART_Isr() interrupt 4 using 1
+{
+    if (RI)                 // ★ 必须判断：中断 4 管收也管发
+    {
+        i = SBUF;           // 取走字节
+        RI = 0;             // 清标志
+    }
+}</code></pre></div>
+<p class="kp">如果改用中断方式，主程序就<b>不该再有 <code>while(!RI)</code></b>，而是把取到的 <code>i</code> 交给主循环去处理：</p>
+<div class="tbl-wrap"><div class="tcap">表 18-4　两种接收方式的代码结构对比</div><table class="ktbl"><thead><tr><th></th><th>查询（本页）</th><th>中断（活页 19 起用）</th></tr></thead><tbody><tr><td>取字节在哪</td><td><b>主程序</b>里</td><td><b>中断函数</b>里</td></tr><tr><td>主程序干什么</td><td><code>while(!RI)</code> <b>死等</b></td><td>干别的事，随时可被打断</td></tr><tr><td>什么时候响应</td><td>转回主程序才响应</td><td><b>立刻</b>响应</td></tr><tr><td>代码量</td><td>少，逻辑直白</td><td>多一个函数，多一个标志变量</td></tr><tr><td>适用</td><td>主程序没别的事</td><td>主程序要刷显示、扫按键、管通信</td></tr></tbody></table></div>
+<div class="warn"><b>注意</b><span><b>查询方式最要命的缺点是“会卡住整个系统”。</b><code>while(!RI)</code> 这种写法，在没人发数据的时候<b>主程序一步都不往下走</b>——如果这时候你还想刷新数码管、扫按键，全都做不到。本页可以这么写，是因为<b>板子除了等串口没别的事</b>；一旦要做成产品，这种“死等”必须换成中断或者加超时。<b>活页 15（超声波）讲过“任何等待都要有出口”，这里是同一个道理。</b></span></div>
+<p class="kp">调试分两步：先确认能收到，再确认动作对。</p>
+<div class="tbl-wrap"><div class="tcap">表 18-5　调试步骤与判据</div><table class="ktbl"><thead><tr><th>步骤</th><th>操作</th><th>应看到的现象</th><th>若不符合</th></tr></thead><tbody><tr><td>1</td><td>烧录，串口助手配好</td><td>COM5、9600、8N1、<b>RTS/DTR 不勾</b></td><td>收不到 → 查端口与波特率</td></tr><tr><td>2</td><td>发字符 <b>1</b></td><td><b>八只流水灯全亮</b></td><td>不亮 → 查 P1 是否真在拉低（万用表测）</td></tr><tr><td>3</td><td>发字符 <b>2</b></td><td>八只灯全灭</td><td>不灭 → 查 <code>case '2'</code> 是否写了</td></tr><tr><td>4</td><td>发字符 <b>3</b></td><td><b>蜂鸣器响</b></td><td>不响 → 查 P2.3 与 Q1 集电极电压</td></tr><tr><td>5</td><td>发字符 <b>4</b></td><td>蜂鸣器停</td><td>不停 → 查 <code>BEEP=1</code> 是否执行</td></tr><tr><td>6</td><td>发字符 <b>5</b> 或字母</td><td><b>什么反应都没有</b>（正常）</td><td>有反应 → <code>switch</code> 写错了</td></tr><tr><td>7</td><td>勾“发送回车”再发 1</td><td>灯正常亮，但会多送一个 0x0D</td><td>动作异常 → 检查是否误判这个字节</td></tr></tbody></table></div>
+<div class="note"><b>提示</b><span><b>第 6 步是专门设计来验证“无匹配就什么都不做”的。</b>发一个表里没有的字符（比如 <code>0</code> 或 <code>a</code>），板子应当<b>保持原状、毫无反应</b>——这证明 <code>switch</code> 没有 <code>default</code> 分支，也说明程序没有把别的字节误当成命令。<b>“该不动的时候不动”也是一种正确性。</b></span></div>
+<p class="kp">这套东西已经是一套<b>最小指令集</b>了，但它的局限也很清楚：</p>
+<div class="tbl-wrap"><div class="tcap">表 18-6　单字节命令集的四个局限</div><table class="ktbl"><thead><tr><th>局限</th><th>具体表现</th><th>怎么破</th></tr></thead><tbody><tr><td><b>动作数量少</b></td><td>只能表达 4 种动作，最多 256 种（一字节）</td><td>扩成多字节，一个字节当“命令码”</td></tr><tr><td><b>带不了参数</b></td><td>“亮度调到 50%”说不出来</td><td>命令后面跟参数，如 <code>CMD+PWM值</code></td></tr><tr><td><b>没有校验</b></td><td>发错了也不知道，照样执行</td><td>加累加和或 CRC</td></tr><tr><td><b>没有应答</b></td><td>电脑不知道板子到底收到没有</td><td>加“收到请回复”，即请求—应答模型</td></tr></tbody></table></div>
+<div class="proto-box"><b>协议视角</b><span>这四条局限，正好就是<b>协议要解决的四个问题</b>：<b>寻址（命令码）、传参（数据字段）、检错（校验）、确认（应答）</b>。后面几页会把这四条一条条补上——活页 19 加参数、活页 20 加帧结构、模块五的蓝牙 WiFi 里这些字段会反复出现。<b>所以本页虽然简单，但它是整个“协议设计”这条线的起点。</b>记住这四个问题，后面看任何协议都能对号入座。</span></div></section>
+    </section>
+
+    <section class="part" id="part3">
+      <h4 class="part-t"><span>三</span>任务单与实操</h4>
+
+      <div class="sub-h">接线要点</div>
+      <ul class="wire"><li><b>本页不需要接任何杜邦线</b>：八只流水灯在 P1 口、蜂鸣器在 P2.3，板上已接好</li><li>流水灯：<b>P1.0—P1.7 → 八只 LED</b>（VCC→电阻→LED→引脚），<b>低电平点亮</b></li><li>蜂鸣器：<b>P2.3 → R12(1K) → Q1(8550) → 蜂鸣器</b>，<b>低电平导通发声</b></li><li>有源蜂鸣器：通电即响，不需要程序送方波</li><li>串口：<b>P3.0（RXD）</b>收电脑发来的字符，经 CH340 到 USB</li><li>串口助手：<b>COM5、9600、8N1、RTS/DTR 不勾</b>，用<b>文本模式</b>发单个字符</li><li><b>不要勾“发送回车”</b>，否则每条命令会多发一个 0x0D，虽然不影响动作但会多送无用字节</li></ul>
+
+      <div class="sub-h">操作步骤</div>
+      <div class="steps"><div class="step"><div class="step-n">1</div><div class="step-b"><b>确认硬件</b><p>不用接线。流水灯在 P1、蜂鸣器在 P2.3，板上都接好了。<b>先确认上一页的串口通信是通的</b>（能收到数据），再往下做。</p></div></div><div class="step"><div class="step-n">2</div><div class="step-b"><b>烧录</b><p>烧录代码 18-1、18-2。烧录时<b>风扇不接</b>（沿用安全规则）。注意源码里中断函数是注释掉的，就只有查询方式在跑。</p></div></div><div class="step"><div class="step-n">3</div><div class="step-b"><b>打开串口助手</b><p><b>COM5、9600、8N1、RTS/DTR 不勾</b>。发送区用<b>文本模式</b>（不是 HEX），输入一个字符点发送。<b>“发送回车”先别勾</b>，等第 7 步再试。</p></div></div><div class="step"><div class="step-n">4</div><div class="step-b"><b>发 1 看灯</b><p>串口助手发送区输入 <code>1</code>，点发送。<b>八只流水灯应当全部点亮</b>。不亮的话用万用表测 P1 任意一脚对地电压，应接近 0V。</p></div></div><div class="step"><div class="step-n">5</div><div class="step-b"><b>发 2 关灯</b><p>输入 <code>2</code> 发送，八只灯全灭。<b>这两步验证 P1 整口写入。</b></p></div></div><div class="step"><div class="step-n">6</div><div class="step-b"><b>发 3 与 4 听蜂鸣器</b><p>输入 <code>3</code> 发送，蜂鸣器响；输入 <code>4</code> 发停。<b>响度明显说明三极管导通</b>；不响就测 P2.3 与 Q1 集电极电压。</p></div></div><div class="step"><div class="step-n">7</div><div class="step-b"><b>发无关字符</b><p><b>发一个表里没有的字符</b>（比如 <code>a</code> 或 <code>0</code>），板子应当<b>毫无反应、保持原状</b>。这验证 <code>switch</code> 无 <code>default</code>，没有误判。</p></div></div><div class="step"><div class="step-n">8</div><div class="step-b"><b>勾“发送回车”对比</b><p>勾上“发送回车”，再发一次 <code>1</code>。灯仍会亮（<code>0x0D</code> 不匹配任何 case 被丢弃），<b>但串口助手状态栏的接收字节数会不同</b>。<b>多出来的那个字节就是这样被静默丢掉的。</b></p></div></div></div>
+    </section>
+
+    <section class="part" id="part4">
+      <h4 class="part-t"><span>四</span>验收标准</h4>
+      <table class="atbl">
+        <thead><tr><th>验收项</th><th>标准 / 现象</th><th>达标</th></tr></thead>
+        <tbody><tr><td>能说清接收与发送的区别</td><td>发送主动权在自己，接收只能等对方</td><td class="ck">□</td></tr><tr><td>能说出 RI 的作用</td><td>收到完整一帧时硬件置 1，必须软件清零</td><td class="ck">□</td></tr><tr><td>能背出查询三步</td><td>while(!RI) 等待 → RI=0 → i=SBUF</td><td class="ck">□</td></tr><tr><td>能对比查询与中断</td><td>查询会卡住主程序，中断不占主程序时间</td><td class="ck">□</td></tr><tr><td>能解释低电平有效</td><td>VCC→电阻→LED→引脚，引脚低时才有电流</td><td class="ck">□</td></tr><tr><td>能说清蜂鸣器为何加三极管</td><td>IO 口灌电流只有十几 mA，带不动蜂鸣器</td><td class="ck">□</td></tr><tr><td>能背出四个命令</td><td>'1'开灯、'2'关灯、'3'开响、'4'关响</td><td class="ck">□</td></tr><tr><td>能说出四个局限</td><td>数量少、无参数、无校验、无应答</td><td class="ck">□</td></tr><tr><td>实测四个动作全对</td><td>发 1/2/3/4，灯与蜂鸣器都正确响应</td><td class="ck">□</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="part" id="part5">
+      <h4 class="part-t"><span>五</span>本节小结与延伸</h4>
+      <div class="sum-box">
+        <span class="blk-lbl">【小结】</span><p>这一页把板子从“说”变成“听”，四个要点。一是<b>接收的主动权在对方</b>：发送是我想发就发，接收只能等。<b>所以必须有标志位告诉程序“来了”</b>——串口用 <code>RI</code>，收到一整帧就置 1，<b>而清零必须软件做</b>。二是<b>查询与中断是两条路</b>：查询是 <code>while(!RI)</code> 死等，直白但会卡住系统；中断是硬件来通知，不占主程序时间。<b>两者不能同时用</b>（RI 只有一个）。本页用查询，因为主程序除了等串口没别的事；<b>活页 19 就必须换中断</b>。三是<b>低电平有效</b>：流水灯是 VCC→电阻→LED→P1，蜂鸣器是 P2.3→Q1→蜂鸣器，<b>都是引脚低电平才动作</b>。所以 <code>0x00</code> 是“全开”、<code>0xFF</code> 是“全关”。更值得注意的是<b>蜂鸣器为什么要加三极管</b>：IO 口只能灌十几毫安，蜂鸣器要几十毫安，<b>直驱会拉不动甚至烧脚</b>。四是<b>这是最小的一套指令集</b>：四个字符对应四个动作，<code>switch</code> 一查表就执行。但它有四个明显局限：<b>动作数量少、带不了参数、没有校验、没有应答</b>。这四个局限<b>正好就是协议要解决的四个问题</b>——寻址、传参、检错、确认。所以本页虽然只有四行 <code>case</code>，<b>却是整个“协议设计”这条线的起点</b>。最后记一句工程教训：<b><code>while(!RI)</code> 这种死等，在真实产品里必须换掉</b>——因为没有超时的等待，一旦对方不发数据，整个系统就永远停在那里。</p>
+      </div>
+      <div class="hw-box">
+        <span class="blk-lbl">【拓展作业】</span><p>①把接收改成中断方式：启用被注释的 <code>UART_Isr()</code>，删掉主程序里的 <code>while(!RI)</code>，把 <code>switch</code> 也挪进中断或用一个标志位传递，对比两种方式在“同时刷新数码管”时表现有何不同；②给 <code>switch</code> 加 <code>default</code> 分支，收到未知字符时让蜂鸣器短响一声作为“错误提示”，并说明为什么加了 default 之后第 6 步（发无关字符）的现象会变；③把命令扩成两字节：第一个字节是命令码（如 <code>'P'</code> 表示 PWM），第二个字节是参数（0~255）。说明这样一来能控制多少种动作、以及“参数”这一字段解决了表 18-6 的哪个局限；④思考：如果电脑发完命令后想确认板子收到了，协议上要加什么？（提示：参考活页 15 超声波里“复位—应答”的思路）</p>
+      </div>
+    </section>
+
+    
+
+    <section class="part" id="part6">
+      <h4 class="part-t"><span>六</span>学习笔记</h4>
+      <div class="lines"><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+
+  </div>
+
+  <footer class="sf">
+    <span>串行传输与帧结构　·　活页 18 / 41</span>
+    <span>《移动互联通讯协议开发》活页式教材</span>
+  </footer>
+</article>
+
+<div class="pgnav-b"><a href="index.html">↑ 返回目录</a><a href="index.html">《移动互联通讯协议开发》活页式教材</a></div>
+<button class="side-btn" id="sideBtn" title="目录" aria-label="打开本页目录">☰</button>
+<script>
+(function(){
+  var bar = document.querySelector('.side');
+  var btn = document.getElementById('sideBtn');
+  if (!bar) return;
+  if (btn) btn.addEventListener('click', function(){
+    document.body.classList.toggle('nav-open');
+  });
+  var links = [].slice.call(bar.querySelectorAll('a[href^="#"]'));
+  var items = links.map(function(a){
+    return { el: a, t: document.getElementById(a.getAttribute('href').slice(1)) };
+  }).filter(function(o){ return o.t; });
+  function mark(){
+    var cur = null;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].t.getBoundingClientRect().top <= 130) cur = items[i];
+      else break;
+    }
+    links.forEach(function(a){ a.classList.remove('act'); });
+    if (cur) cur.el.classList.add('act');
+  }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+})();
+</script>
+</body>
+</html>
