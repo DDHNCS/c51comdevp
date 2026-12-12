@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>36 给控灯页加一个按钮 · 移动互联通讯协议开发</title>
+<style>
+:root{
+  --ink:#16324F; --ink2:#41607C; --ink3:#7A8FA3; --line:#DCE5EE; --line2:#EEF3F8;
+  --bg:#F6F9FC; --white:#fff; --accent:#2E86C8;
+  --sans:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  line-height:1.85;-webkit-font-smoothing:antialiased;font-size:15.8px}
+
+/* ============ 封面 ============ */
+.cover{position:relative;overflow:hidden;background:var(--white);
+  min-height:90vh;display:flex;flex-direction:column;justify-content:center;
+  padding:7vw 8vw;border-bottom:1px solid var(--line)}
+.cbars{position:absolute;top:0;left:0;right:0;height:9px;display:flex}
+.cbars i{flex:1}
+.cinstall{font-size:13px;letter-spacing:.22em;color:var(--ink3);margin-bottom:26px}
+.cover h1{margin:0 0 12px;font-size:clamp(30px,4.6vw,54px);line-height:1.22;letter-spacing:.01em}
+.cover .h2{font-size:clamp(15px,1.9vw,21px);font-weight:400;color:var(--ink2);margin:0 0 10px}
+.cover .rule{width:84px;height:5px;background:var(--accent);border-radius:3px;margin:26px 0 24px}
+.cmeta{display:flex;flex-wrap:wrap;gap:10px 30px;font-size:14.5px;color:var(--ink2);margin-bottom:30px}
+.cmeta b{color:var(--ink);font-weight:600}
+.cdesc{max-width:680px;font-size:15px;color:var(--ink2);line-height:1.9}
+.cdeco{position:absolute;right:-70px;bottom:-80px;display:flex;gap:20px;opacity:.55}
+.cdeco i{display:block;border-radius:50%}
+.cdeco i:nth-child(1){width:200px;height:200px;background:#E8F3FB}
+.cdeco i:nth-child(2){width:120px;height:120px;background:#E4F5F6;align-self:flex-end}
+.cdeco i:nth-child(3){width:76px;height:76px;background:#FEF3E2;align-self:flex-start}
+
+/* ============ 前言 ============ */
+.preface{padding:64px 8vw;background:var(--white);border-bottom:1px solid var(--line)}
+.preface h2{font-size:25px;margin:0 0 22px}
+.preface p{margin:0 0 14px;font-size:15px;color:var(--ink2);line-height:1.95;text-align:justify}
+.preface p:last-child{margin-bottom:0}
+
+/* ============ 使用说明 ============ */
+.guide{padding:60px 8vw;background:var(--bg)}
+.guide h2{font-size:25px;margin:0 0 8px}
+.guide>.lead{color:var(--ink2);font-size:15px;margin:0 0 30px;max-width:820px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:16px}
+.gcard{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.gcard h4{margin:0 0 9px;font-size:15.5px;display:flex;align-items:center;gap:9px}
+.gcard h4 em{width:23px;height:23px;border-radius:7px;display:inline-flex;align-items:center;
+  justify-content:center;font-size:12px;font-style:normal;color:#fff;font-weight:600}
+.gcard p{margin:0;font-size:13.8px;color:var(--ink2);line-height:1.75}
+
+/* ============ 目录 ============ */
+.toc{padding:60px 8vw 44px;background:var(--white);border-top:1px solid var(--line)}
+.toc h2{font-size:25px;margin:0 0 6px}
+.toc>.lead{color:var(--ink2);font-size:14.5px;margin:0 0 28px}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.nmod{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--c);
+  border-radius:12px;padding:20px 22px 14px}
+.nhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ntag{font-size:12.5px;font-weight:600;color:var(--c);background:var(--tint);padding:2px 9px;border-radius:5px}
+.nhrs{font-size:12px;color:var(--ink3)}
+.nmod h4{margin:4px 0;font-size:16.5px}
+.ndesc{margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.nlist{list-style:none;margin:0;padding:0;border-top:1px dashed var(--line)}
+.nlist li{border-bottom:1px dashed var(--line)}
+.nlist a{display:flex;gap:10px;padding:8px 2px;text-decoration:none;color:var(--ink);line-height:1.55}
+.nlist a:hover{color:var(--c)}
+.nlist .n{color:var(--c);font-family:var(--mono);font-size:12px;flex:0 0 auto;padding-top:3px}
+.nlist .t{font-size:13.5px}
+
+/* ============ 活页主体 ============ */
+.sheets{padding:26px 5vw 80px}
+.sheets-h{font-size:25px;margin:24px 0 4px 2.4vw}
+.sheets-s{color:var(--ink2);font-size:14px;margin:0 0 26px 2.4vw}
+
+.sheet{max-width:1000px;margin:0 auto 40px;background:var(--white);
+  border:1px solid var(--line);border-radius:16px;overflow:hidden}
+
+/* 页眉 */
+.sh{padding:24px 34px 20px;background:var(--tint);border-bottom:3px solid var(--c)}
+.sh-top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:10px}
+.sh-no{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--c);
+  background:rgba(255,255,255,.8);padding:3px 11px;border-radius:6px}
+.sh-meta{font-size:12.5px;color:var(--c);opacity:.9}
+.sh h3{margin:0 0 7px;font-size:clamp(20px,2.3vw,27px);line-height:1.32;color:var(--ink)}
+.sh-sub{margin:0;font-size:14px;color:var(--ink2)}
+
+/* 段落容器 */
+.sb{padding:8px 34px 4px}
+.part{padding:22px 0;border-bottom:1px solid var(--line2)}
+.part:last-child{border-bottom:none}
+.part-t{display:flex;align-items:center;gap:11px;margin:0 0 18px;font-size:17.5px;color:var(--ink)}
+.part-t span{width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;flex:0 0 auto}
+
+/* 任务描述 */
+.task-box{background:#F4F8FC;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+  padding:16px 20px;margin-bottom:18px}
+.task-box .task-lbl{display:block;font-size:14px;color:var(--accent);font-weight:700;margin-bottom:6px}
+.task-box b{color:var(--ink);font-weight:700}   /* 正文加粗：行内、深色，与全书一致 */
+.task-box p{margin:0;font-size:14.8px;color:var(--ink);line-height:1.9;text-align:justify}
+
+/* 学习目标 */
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.gcol{background:#FBFCFE;border:1px solid var(--line);border-radius:10px;padding:14px 18px;
+  border-top:3px solid var(--line)}
+.gcol h5{margin:0 0 9px;font-size:14px;color:var(--ink);padding-bottom:7px;border-bottom:1px dashed var(--line)}
+.gcol ul{margin:0;padding-left:18px}
+.gcol li{font-size:13.6px;color:var(--ink2);line-height:1.75;margin-bottom:5px}
+/* 三类目标：知识=蓝、技能=橙、素养=绿 */
+.gcol.g-know{background:#F4F9FD;border-color:#C6DDF0;border-top-color:#2E86C8}
+.gcol.g-know h5{color:#20699C;border-bottom-color:#C6DDF0}
+.gcol.g-know li{color:#2B5573}
+.gcol.g-skill{background:#FEF8F1;border-color:#F3DCC0;border-top-color:#E8890C}
+.gcol.g-skill h5{color:#B96C08;border-bottom-color:#F3DCC0}
+.gcol.g-skill li{color:#76501F}
+.gcol.g-quality{background:#F3FBF6;border-color:#C3E5D0;border-top-color:#27AE60}
+.gcol.g-quality h5{color:#1D7F48;border-bottom-color:#C3E5D0}
+.gcol.g-quality li{color:#2C5D42}
+
+/* 知识小节 */
+.ksec{margin-bottom:22px}
+.ksec:last-child{margin-bottom:0}
+.ksec h4{margin:0 0 12px;font-size:16px;color:var(--ink);padding-left:11px;
+  border-left:3px solid var(--accent);line-height:1.4}
+.kp{margin:0 0 12px;font-size:15.6px;line-height:1.95;color:var(--ink);text-align:justify}
+.kp b,.klist b{color:#0E5A8A;font-weight:600}
+.klead{margin:0 0 12px;font-size:15.8px;line-height:1.9;color:var(--ink);
+  background:#F7FAFD;padding:12px 16px;border-radius:8px}
+.klist{margin:0 0 14px;padding-left:22px}
+.klist li{font-size:14.6px;line-height:1.9;color:var(--ink);margin-bottom:7px}
+.klist.num{list-style:none;padding-left:0}
+.klist.num li{background:#FBFCFE;border:1px solid var(--line2);border-radius:8px;
+  padding:9px 14px;margin-bottom:7px}
+
+/* 表格 */
+.tbl-wrap{margin:16px 0 18px;overflow-x:auto}
+.tcap{font-size:13.8px;color:var(--ink2);text-align:center;margin-bottom:7px;font-weight:600}
+.ktbl{width:100%;border-collapse:collapse;font-size:13.6px;background:var(--white)}
+.ktbl th{background:#EDF3F9;color:var(--ink);font-weight:600;text-align:left;
+  padding:9px 12px;border:1px solid var(--line)}
+.ktbl td{padding:9px 12px;border:1px solid var(--line);color:var(--ink2);
+  line-height:1.7;vertical-align:top}
+.ktbl tbody tr:nth-child(even){background:#FBFCFE}
+
+/* 代码 */
+.code-wrap{margin:16px 0 18px}
+.ccap{font-size:13.8px;color:var(--ink2);margin-bottom:7px;font-weight:600}
+.code{background:#F7FAFD;border:1px solid var(--line);border-left:3px solid #5C589E;
+  border-radius:0 8px 8px 0;padding:15px 18px;overflow-x:auto;margin:0}
+.code code{font-family:var(--mono);font-size:13.8px;line-height:1.72;color:#1B3B5C;
+  white-space:pre;display:block}
+
+/* 公式 */
+.xlink{color:var(--accent);text-decoration:none;border-bottom:1px dashed currentColor;
+  padding-bottom:1px;font-weight:600}
+.xlink:hover{color:var(--c);border-bottom-style:solid}
+.lnkbox{background:#F4F8FC;border-left:3px solid var(--c);border-radius:6px;
+  padding:11px 16px;margin:14px 0;font-size:14.6px;color:var(--ink2);line-height:1.75}
+.lnkbox b{color:var(--ink)}
+
+.formula{background:#F0EBF9;border-radius:8px;padding:13px 18px;margin:14px 0;
+  font-family:var(--mono);font-size:14px;color:#4A3D7A;text-align:center;line-height:1.8}
+
+/* 提示框 */
+.note,.warn,.proto-box{margin:14px 0;padding:13px 18px;border-radius:8px;font-size:14.2px;line-height:1.8}
+.note{background:#EAF6EE;border-left:3px solid #27AE60}
+.note b{color:#1B7A45;margin-right:8px}
+.warn{background:#FEF3E2;border-left:3px solid #E8890C}
+.warn b{color:#A85E00;margin-right:8px}
+.proto-box{background:#F0EBF9;border-left:3px solid #8E6FC4}
+.proto-box b{color:#5F4B94;margin-right:8px}
+.note span,.warn span,.proto-box span{color:var(--ink2)}
+
+/* 图片 */
+.kfig{margin:0;background:#F8FBFD;border:1px solid var(--line);border-radius:9px;
+  padding:10px;text-align:center}
+.kfig img{max-width:100%;max-height:250px;object-fit:contain;display:block;margin:0 auto}
+.kfig figcaption{font-size:13.2px;color:var(--ink3);margin-top:8px}
+.kfig.wide img{max-height:none;width:100%}
+.kfig[style] img{max-height:none;width:100%}
+/* 设了 max-width 的图（窄图）：整块水平居中，两侧留白对称 */
+.kfig[style]{margin-left:auto;margin-right:auto}
+.mono{font-family:var(--mono);font-size:.93em;color:var(--accent);
+  background:#F2F7FC;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.kfig.wide{background:#fff}
+.svgfig{background:#fff;padding:14px 12px 10px}
+.svgfig svg{width:100%;height:auto;display:block;margin:0 auto;max-width:660px}
+.svgfig.wide svg{max-width:100%}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;
+  margin:16px 0 4px}
+
+/* 接线与步骤 */
+.sub-h{font-size:14.5px;color:var(--ink);font-weight:600;margin:16px 0 10px;
+  padding-bottom:7px;border-bottom:1px dashed var(--line)}
+.wire{margin:0 0 6px;padding-left:20px;list-style:none}
+.wire li{font-size:14.4px;line-height:1.85;color:var(--ink2);margin-bottom:7px;position:relative;padding-left:16px}
+.wire li::before{content:"▪";position:absolute;left:0;color:var(--accent)}
+
+.steps{display:grid;gap:10px;margin-top:4px}
+.step{display:flex;gap:14px;background:#FBFCFE;border:1px solid var(--line2);
+  border-radius:10px;padding:13px 17px}
+.step-n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.step-b > b{display:block;font-size:14.4px;color:var(--ink);margin-bottom:4px}
+.step-b p{margin:0;font-size:14.6px;color:var(--ink2);line-height:1.8}
+
+/* 验收表 */
+.atbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.atbl th{background:#EDF3F9;color:var(--ink);font-weight:600;padding:9px 12px;
+  border:1px solid var(--line);text-align:left}
+.atbl td{padding:10px 12px;border:1px solid var(--line);color:var(--ink2);line-height:1.7}
+.atbl th:nth-child(3),.atbl td:nth-child(3){width:66px;text-align:center}
+.atbl td.ck{color:var(--ink3);font-size:16px}
+
+/* 小结 */
+.sum-box,.hw-box{margin:0 0 13px;padding:15px 19px;border-radius:9px}
+.sum-box{background:#F4F8FC;border-left:3px solid var(--accent)}
+.hw-box{background:#FBF7EF;border-left:3px solid #CBA135}
+.sum-box .blk-lbl,.hw-box .blk-lbl{display:block;font-size:14px;margin-bottom:6px}
+.sum-box .blk-lbl{color:var(--accent);font-weight:700}
+.hw-box .blk-lbl{color:#9A7818;font-weight:700}
+.sum-box b,.hw-box b{color:var(--ink);font-weight:700}   /* 正文加粗：行内，不换行 */
+.sum-box p,.hw-box p{margin:0;font-size:14.4px;color:var(--ink);line-height:1.9;text-align:justify}
+
+/* 笔记 */
+.lines i{display:block;border-bottom:1px dashed var(--line);height:30px}
+
+/* 页脚 */
+.sf{display:flex;justify-content:space-between;gap:12px;padding:13px 34px;
+  border-top:1px solid var(--line);font-size:12px;color:var(--ink3);background:#FCFDFE}
+
+/* ============ 打印 ============ */
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .cover{min-height:auto;page-break-after:always;padding:40mm 18mm}
+  .preface,.guide,.toc{page-break-after:always}
+  /* 每份 HTML 只有一个 .sheet，不需要强制分页；
+     否则 </article> 之后的导航条会被挤到新页，产生空白页 */
+  .sheet{page-break-after:auto;border:none;border-radius:0;margin:0;max-width:none}
+  .pgnav-b,.side-btn,.side{display:none}
+  .code code{font-size:9pt}
+  .kfig img{max-height:150px}
+  /* 图和图注必须在一起：否则会出现"图在上页底、图注在下页顶" */
+  .kfig,.kfig.wide{page-break-inside:avoid;break-inside:avoid}
+  .sh{padding:14px 0 10px;background:#fff;border-bottom:2px solid #333}
+  .sb{padding:4px 0}
+  /* 页脚信息（模块名 + 活页 35/41）在页首标题区已有，打印时去掉，
+     否则它会单独占一页 */
+  .sf{display:none}
+  /* 学习笔记区整体不拆页：标题和横线必须在一起 */
+  .part{page-break-inside:avoid;break-inside:avoid}
+  .lines i{height:26px}
+}
+
+/* ============ 响应式 ============ */
+@media (max-width:860px){
+  body{font-size:14.5px}
+  .cover{padding:14vw 7vw}
+  .preface,.guide,.toc{padding:44px 7vw}
+  .sheets{padding:20px 4vw 60px}
+  .sh{padding:18px 20px 15px}
+  .sh-top{flex-direction:column;align-items:flex-start;gap:6px}
+  .sb{padding:6px 20px 2px}
+  .sf{padding:11px 20px;flex-direction:column;gap:3px}
+  .goals,.figrow{grid-template-columns:1fr}
+  .ktbl{font-size:12.8px}
+  .ktbl th,.ktbl td{padding:7px 9px}
+}
+</style>
+<style>
+.pgnav{max-width:1000px;margin:20px auto 0;padding:14px 20px;display:flex;
+  align-items:center;justify-content:space-between;gap:10px;
+  font-size:13.5px;border-bottom:1px solid var(--line)}
+.pgnav a{color:var(--ink2);text-decoration:none;padding:6px 12px;
+  border:1px solid var(--line);border-radius:7px;background:#fff;white-space:nowrap}
+.pgnav a:hover{border-color:var(--accent);color:var(--accent)}
+.pgnav .mid{color:var(--ink3);font-size:12.5px}
+.pgnav .off{color:#C3D0DB;border-style:dashed;pointer-events:none}
+.pgnav-b{max-width:1000px;margin:0 auto;padding:10px 20px 40px;
+  display:flex;justify-content:space-between;font-size:13.5px}
+.pgnav-b a{color:var(--ink3);text-decoration:none}
+.part,.ksec{scroll-margin-top:16px}
+
+/* ---------- 左侧导航栏 ---------- */
+.side{position:fixed;left:0;top:0;bottom:0;width:268px;overflow-y:auto;
+  background:#fff;border-right:1px solid var(--line);padding:16px 0 48px;
+  z-index:60;display:none;scrollbar-width:thin}
+body.nav-open .side{display:block}
+body.nav-open{padding-left:268px}
+.side-home{display:flex;align-items:center;gap:7px;margin:0 14px 14px;
+  padding:9px 12px;border:1px solid var(--line);border-radius:8px;
+  font-size:13.5px;color:var(--ink2);text-decoration:none;background:#FCFDFE}
+.side-home:hover{border-color:var(--accent);color:var(--accent);background:#F7FBFE}
+.side-home i{font-style:normal;font-size:15px;line-height:1}
+.side-t{margin:0 14px 8px;font-size:11.5px;letter-spacing:.14em;
+  color:var(--ink3);font-weight:600}
+.side nav{padding:0 8px}
+.side .sp{display:flex;align-items:center;gap:8px;margin:2px 0;
+  padding:7px 9px;border-radius:7px;font-size:13.2px;color:var(--ink);
+  text-decoration:none;font-weight:600;line-height:1.5}
+.side .sp:hover{background:#F2F8FD;color:var(--accent)}
+.side .sp b{flex:0 0 19px;height:19px;border-radius:5px;background:var(--tint);
+  color:var(--c);font-size:11.5px;font-weight:700;display:flex;
+  align-items:center;justify-content:center}
+.side .ss{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;margin:1px 0 1px 16px;padding:4px 8px 4px 11px;
+  border-left:1px solid var(--line);font-size:12px;color:var(--ink3);
+  text-decoration:none;line-height:1.45}
+.side .ss:hover{color:var(--accent);border-left-color:var(--accent)}
+.side .sp.act,.side .ss.act{background:#EAF4FD;color:var(--accent);
+  border-left-color:var(--accent)}
+.side .sf{margin:16px 14px 0;padding-top:12px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--ink3);line-height:1.7}
+.side-btn{display:flex;position:fixed;left:12px;bottom:16px;z-index:70;
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:#fff;box-shadow:0 2px 10px rgba(22,50,79,.14);font-size:17px;
+  color:var(--ink2);cursor:pointer;align-items:center;justify-content:center}
+@media (min-width:1280px){
+  .side{display:block}
+  body{padding-left:268px}
+  .side-btn{display:none}
+}
+@media print{
+  .pgnav,.pgnav-b,.side,.side-btn{display:none}
+  .sheet{page-break-after:auto;border:none;border-radius:0;margin:0;max-width:none}
+  body{background:#fff;padding:0}
+  .ksec,.part{page-break-inside:auto}
+}
+</style>
+</head>
+<body>
+<aside class="side" style="--c:#8E6FC4;--tint:#F0EBF9"><a class="side-home" href="index.html"><i>←</i>返回目录</a><div class="side-t">活页 36　本页导航</div><nav><a class="sp" href="#part1"><b>一</b>学习目标与任务描述</a><a class="sp" href="#part2"><b>二</b>知识链接与原理详解</a><a class="ss" href="#s0">36.1 先想清楚：这个按钮要做什么</a><a class="ss" href="#s1">36.2 六步套路总表</a><a class="ss" href="#s2">36.3 第①步：先加变量（如果需要）</a><a class="ss" href="#s3">36.4 第②步：在 CMD 里加指令</a><a class="ss" href="#s4">36.5 第③步：写处理方法</a><a class="ss" href="#s5">36.6 第④步：在 wxml 里加控件</a><a class="ss" href="#s6">36.7 第⑤步：样式（可选但建议）</a><a class="ss" href="#s7">36.8 第⑥步：下位机加 case（最容易漏）</a><a class="ss" href="#s8">36.9 删一个按钮：反过来走，但要多做一件事</a><a class="ss" href="#s9">36.10 加按钮时的四个常见错误</a><a class="sp" href="#part3"><b>三</b>任务单与实操</a><a class="sp" href="#part4"><b>四</b>验收标准</a><a class="sp" href="#part5"><b>五</b>本节小结与延伸</a><a class="sp" href="#part6"><b>六</b>学习笔记</a></nav><div class="sf">给控灯页加一个按钮</div></aside>
+<div class="pgnav"><a href="%E6%B4%BB%E9%A1%B535_%E5%B0%8F%E7%A8%8B%E5%BA%8F%E9%A1%B5%E9%9D%A2%E6%98%AF%E6%80%8E%E4%B9%88%E6%90%AD%E8%B5%B7%E6%9D%A5%E7%9A%84.html">← 上一页　小程序页面是怎么搭起来的</a><span class="mid">活页 36 / 共 41 个活页　·　<a href="index.html" style="border:none;background:none;padding:0;color:var(--accent)">返回目录</a></span><a href="%E6%B4%BB%E9%A1%B537_%E5%81%9A%E6%88%90%E5%B0%8F%E8%BD%A6%E9%81%A5%E6%8E%A7%E7%9B%98.html">下一页 →　做成小车遥控盘</a></div>
+
+<article class="sheet" id="p36">
+  <header class="sh" style="--c:#8E6FC4;--tint:#F0EBF9">
+    <div class="sh-top">
+      <span class="sh-no">活页 36</span>
+      <span class="sh-meta">项目 36　|　链路接入与协议栈　|　2 学时</span>
+    </div>
+    <h3>给控灯页加一个按钮</h3>
+    <p class="sh-sub">六步加一个，六步删一个 —— 加功能是有固定套路的</p>
+  </header>
+
+  <div class="sb">
+
+    <section class="part" id="part1">
+      <h4 class="part-t"><span>一</span>学习目标与任务描述</h4>
+      <div class="task-box">
+        <span class="task-lbl">【任务描述】</span>
+        <p>这一页做一件很具体的事：<b>在控灯页上再加一个按钮，点它发一个新的字符。</b><br>看起来简单，但<b>要同时改六个地方，漏一个就不通。</b>本节把这六步固定成套路，<b>以后加任何按钮都照这个走。</b><br>学会加，就自然会删 —— <b>删是加的反向操作，但要额外注意别留下"孤儿代码"。</b></p>
+      </div>
+      <div class="goals"><div class="gcol g-know"><h5>知识目标</h5><ul><li>说出加一个按钮要动哪六个地方</li><li>解释为什么下位机也必须跟着改</li><li>说明"孤儿代码"是什么、会带来什么麻烦</li></ul></div><div class="gcol g-skill"><h5>技能目标</h5><ul><li>能在 wxml 里复制出一块结构并改成自己的</li><li>能在 data 里加变量、在 js 里写方法</li><li>能在 CMD 常量里加指令、在下位机加 case</li><li>能干净地删掉一个按钮而不留残渣</li></ul></div><div class="gcol g-quality"><h5>素养目标</h5><ul><li>改功能按固定顺序走，不跳步</li><li>删代码时顺手检查引用，不留隐患</li></ul></div></div>
+    </section>
+
+    <section class="part" id="part2">
+      <h4 class="part-t"><span>二</span>知识链接与原理详解</h4>
+      <section class="ksec" id="s0"><h4>36.1 先想清楚：这个按钮要做什么</h4><p class="kp"><b>动手之前先用一句话把需求说完整。</b>这一页的例子：</p>
+<p class="kp"><b>"加一个按钮，按一下让八只灯流水闪一遍。"</b><br>对应指令：发字符 <code>6</code>；下位机收到 <code>6</code> 就做一次流水。</p>
+<div class="note"><b>提示</b><span><b>一句话里必须包含三件事：</b><br>① <b>界面上是什么</b>（按钮 / 开关 / 输入框）；<br>② <b>按下去发什么</b>（一个字符）；<br>③ <b>对方做什么</b>（一盏一盏亮过去）。<br>说不清第三件，就会写完小程序发现"没反应"——因为下位机不认识这个字符。</span></div></section><section class="ksec" id="s1"><h4>36.2 六步套路总表</h4><p class="kp"><b>这张表就是本节的骨架，后面六小节逐个展开。</b></p>
+<div class="tbl-wrap"><div class="tcap">表 36-1　加一个按钮的六步</div><table class="ktbl"><thead><tr><th>步</th><th>文件</th><th>改什么</th><th>漏了会怎样</th></tr></thead><tbody><tr><td>①</td><td><code>led.js</code> 的 <code>data</code></td><td>加状态变量（如果需要）</td><td>setData 时变量不存在，界面读不到</td></tr><tr><td>②</td><td><b><code>led.js</code> 的 <code>CMD</code></b></td><td>加一个指令常量</td><td><b>发出去的字符是 undefined</b></td></tr><tr><td>③</td><td><code>led.js</code></td><td>写 <code>onXxx()</code> 方法</td><td>事件绑了但没方法，点了报错</td></tr><tr><td>④</td><td><code>led.wxml</code></td><td>加一块控件 + <code>bindtap</code></td><td><b>界面上根本没有这个按钮</b></td></tr><tr><td>⑤</td><td><code>led.wxss</code></td><td>给新块加样式（可选）</td><td>能点，但很难看</td></tr><tr><td>⑥</td><td><b><code>main.c</code></b></td><td>加一个 <code>case</code></td><td><b>收到字符也不动作 —— 最容易被忽略的一步</b></td></tr></tbody></table></div>
+<figure class="kfig svgfig wide"><svg viewBox="0 0 900 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 36-1　六步流程，以及只做到第⑤步时的结果"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#7A8FA3"/></marker><marker id="arS" markerWidth="8" markerHeight="8" refX="1" refY="3.2" orient="auto"><path d="M7,0 L0,3.2 L7,6.4 z" fill="#7A8FA3"/></marker><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#C0392B"/></marker></defs><rect width="900" height="430" fill="#fff"/><text x="20" y="28" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="17" fill="#16324F" text-anchor="start" font-weight="700">加一个按钮要动六个地方，漏一个就不通</text><text x="20" y="50" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#7A8FA3" text-anchor="start" font-weight="400">前五步在小程序里，第六步在下位机 —— 最常漏的就是它</text><rect x="30" y="76" width="130" height="112" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><rect x="30" y="76" width="130" height="4" fill="#2E86C8" rx="2"/><text x="95.0" y="106" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#2E86C8" text-anchor="middle" font-weight="700">①</text><text x="95.0" y="132" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#2E86C8" text-anchor="middle" font-weight="700">data</text><text x="95.0" y="158" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#41607C" text-anchor="middle" font-weight="400">加状态变量</text><line x1="161" y1="132" x2="171" y2="132" stroke="#7A8FA3" stroke-width="1.3" marker-end="url(#ar)"/><rect x="172" y="76" width="130" height="112" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><rect x="172" y="76" width="130" height="4" fill="#2E86C8" rx="2"/><text x="237.0" y="106" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#2E86C8" text-anchor="middle" font-weight="700">②</text><text x="237.0" y="132" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#2E86C8" text-anchor="middle" font-weight="700">CMD</text><text x="237.0" y="158" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#41607C" text-anchor="middle" font-weight="400">加指令常量</text><line x1="303" y1="132" x2="313" y2="132" stroke="#7A8FA3" stroke-width="1.3" marker-end="url(#ar)"/><rect x="314" y="76" width="130" height="112" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><rect x="314" y="76" width="130" height="4" fill="#2E86C8" rx="2"/><text x="379.0" y="106" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#2E86C8" text-anchor="middle" font-weight="700">③</text><text x="379.0" y="132" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#2E86C8" text-anchor="middle" font-weight="700">方法</text><text x="379.0" y="158" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#41607C" text-anchor="middle" font-weight="400">写 onXxx()</text><line x1="445" y1="132" x2="455" y2="132" stroke="#7A8FA3" stroke-width="1.3" marker-end="url(#ar)"/><rect x="456" y="76" width="130" height="112" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><rect x="456" y="76" width="130" height="4" fill="#17A2B8" rx="2"/><text x="521.0" y="106" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#17A2B8" text-anchor="middle" font-weight="700">④</text><text x="521.0" y="132" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#17A2B8" text-anchor="middle" font-weight="700">wxml</text><text x="521.0" y="158" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#41607C" text-anchor="middle" font-weight="400">加控件</text><line x1="587" y1="132" x2="597" y2="132" stroke="#7A8FA3" stroke-width="1.3" marker-end="url(#ar)"/><rect x="598" y="76" width="130" height="112" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><rect x="598" y="76" width="130" height="4" fill="#17A2B8" rx="2"/><text x="663.0" y="106" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#17A2B8" text-anchor="middle" font-weight="700">⑤</text><text x="663.0" y="132" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#17A2B8" text-anchor="middle" font-weight="700">wxss</text><text x="663.0" y="158" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#41607C" text-anchor="middle" font-weight="400">加样式</text><line x1="729" y1="132" x2="739" y2="132" stroke="#7A8FA3" stroke-width="1.3" marker-end="url(#ar)"/><rect x="740" y="76" width="130" height="112" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><rect x="740" y="76" width="130" height="4" fill="#C0392B" rx="2"/><text x="805.0" y="106" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#C0392B" text-anchor="middle" font-weight="700">⑥</text><text x="805.0" y="132" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#C0392B" text-anchor="middle" font-weight="700">main.c</text><text x="805.0" y="158" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#41607C" text-anchor="middle" font-weight="400">加一个 case</text><rect x="30" y="216" width="410" height="150" fill="#FDECEA" stroke="#C0392B" stroke-width="1.8" rx="8"/><text x="48" y="244" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="14" fill="#C0392B" text-anchor="start" font-weight="700">✗ 只做到第⑤步</text><text x="48" y="274" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="400">小程序日志：发送成功 → 6</text><text x="48" y="300" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#C0392B" text-anchor="start" font-weight="700">板子：一动不动</text><text x="48" y="330" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#41607C" text-anchor="start" font-weight="400">因为 switch 里没有 case '6'，</text><text x="48" y="350" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#41607C" text-anchor="start" font-weight="400">收到的字符被直接丢掉了</text><rect x="460" y="216" width="410" height="150" fill="#EAF7EF" stroke="#27AE60" stroke-width="1.8" rx="8"/><text x="478" y="244" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="14" fill="#27AE60" text-anchor="start" font-weight="700">✓ 六步都做到</text><text x="478" y="274" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="400">小程序日志：发送成功 → 6</text><text x="478" y="300" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#27AE60" text-anchor="start" font-weight="700">板子：灯从左到右亮一遍</text><text x="478" y="330" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#41607C" text-anchor="start" font-weight="400">差的就是那三行 case：</text><text x="478" y="350" font-family="Consolas,Menlo,monospace" font-size="12.2" fill="#27AE60" text-anchor="start" font-weight="400">case '6': FlowOnce(); a = 0; break;</text><text x="30" y="400" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#16324F" text-anchor="start" font-weight="700">口诀：改小程序只完成了一半，另一半在下位机。</text></svg><figcaption>图 36-1　六步流程，以及只做到第⑤步时的结果</figcaption></figure>
+<div class="warn"><b>注意</b><span><b>第 ⑥ 步是新手最常漏的一步。</b><br>小程序改完、编译、点了、日志里也显示"发送成功"，<b>但板子一动不动</b> —— 因为下位机那个 <code>switch</code> 里没有 <code>case '6'</code>，收到的字符被直接丢掉了。<br><b>口诀：改小程序只完成了一半，另一半在下位机。</b></span></div></section><section class="ksec" id="s2"><h4>36.3 第①步：先加变量（如果需要）</h4><p class="kp">只有<b>界面要显示新状态</b>时才需要。本例要在按钮上显示"正在流水…"，所以要加。</p>
+<div class="code-wrap"><div class="ccap">代码 36-1　data 里加一个布尔变量</div><pre class="code"><code>data: {
+  // ...前面已有的不动...
+  ledsOn: false,
+  beeping: false,
+
+  flowing: false,      // 新增：是否正在流水
+},</code></pre></div>
+<div class="note"><b>提示</b><span><b>如果只是"按一下发一条"，不显示任何新状态，这一步可以跳过。</b><br>判断标准：<b>wxml 里会不会用到这个变量？</b>不用就别加，加了也是多余。</span></div></section><section class="ksec" id="s3"><h4>36.4 第②步：在 CMD 里加指令</h4><p class="kp"><b>所有指令字符集中在这一个对象里，这是整个工程最重要的一条设计。</b></p>
+<div class="code-wrap"><div class="ccap">代码 36-2　CMD 对象就是"指令表"</div><pre class="code"><code>const CMD = {
+  LED_ON: &#x27;2&#x27;,      // 开关打开
+  LED_OFF: &#x27;1&#x27;,     // 开关关闭
+  BEEP_DOWN: &#x27;4&#x27;,   // 蜂鸣器按下
+  BEEP_UP: &#x27;3&#x27;,     // 蜂鸣器弹起
+
+  LED_FLOW: &#x27;6&#x27;,    // 新增：流水一次
+}</code></pre></div>
+<div class="warn"><b>注意</b><span><b>为什么一定要加在这里，而不是在方法里直接写 <code>send('6')</code>：</b><br>因为指令字符<b>要和下位机的 <code>case</code> 一一对应</b>。全集中在一个对象里，<b>看一眼就知道用了哪几个字符、有没有重复</b>；散落在各处，改一次要全文搜索，迟早出错。<br><b>本工程所有的发送都走 <code>CMD.xxx</code>，没有一处硬编码字符。</b></span></div></section><section class="ksec" id="s4"><h4>36.5 第③步：写处理方法</h4><p class="kp">方法要做的三件事，<b>顺序不能乱</b>：先改界面、再发数据、最后处理失败。</p>
+<div class="code-wrap"><div class="ccap">代码 36-3　onFlow：加在 js 里和其它方法并列的位置</div><pre class="code"><code>async onFlow() {
+  const d = this.data
+  if (!d.canWrite) {                    // ① 没拿到门牌号就别发
+    this.pushLog(&#x27;还没连上，等一下再按&#x27;, &#x27;err&#x27;)
+    return
+  }
+
+  this.setData({ flowing: true })        // ② 先让用户看到&quot;我按到了&quot;
+
+  const ok = await this.send(CMD.LED_FLOW, &#x27;流水一次&#x27;)   // ③ 发
+
+  if (!ok) {                             // ④ 失败要说清，不要静默
+    this.setData({ flowing: false })
+    this.pushLog(&#x27;流水指令没发出去&#x27;, &#x27;err&#x27;)
+  } else {
+    // 流水是&quot;一次性动作&quot;，发完就复位，按钮不会一直亮着
+    setTimeout(() =&gt; this.setData({ flowing: false }), 1200)
+  }
+},</code></pre></div>
+<p class="kp"><b>三个细节值得停一下：</b></p>
+<p class="kp"><b>① 先 setData 再发送。</b>用户按下去要<b>立刻</b>看到反馈，不能等蓝牙写完才变颜色 —— 蓝牙要几十毫秒，等待会让手感变差。</p>
+<p class="kp"><b>② 一次性动作要自己复位。</b>开关是"保持型"（拨到开就一直是开），而"流水一次"是<b>瞬时动作</b>，按钮不能一直显示按下的样子。这里用 <code>setTimeout</code> 1.2 秒后复位，刚好是一次流水的时间。</p>
+<p class="kp"><b>③ 失败不要静默。</b>小程序里"发了没成功"如果不提示，学生会以为是板子坏了。本工程统一用 <code>pushLog</code> 写进发送记录。</p></section><section class="ksec" id="s5"><h4>36.6 第④步：在 wxml 里加控件</h4><p class="kp"><b>最省事的办法：复制一块现成的，再改文字。</b>不要从空白开始写，容易漏掉 class。</p>
+<p class="kp">找到"蜂鸣器"那张卡的代码（搜 <code>蜂鸣器 · 点动控制</code>），在它<b>下面</b>粘贴一份，改成这样：</p>
+<div class="code-wrap"><div class="ccap">代码 36-4　在 led.wxml 里新增一张卡</div><pre class="code"><code>&lt;!-- 流水测试：一次性动作 --&gt;
+&lt;view class=&quot;card&quot;&gt;
+  &lt;view class=&quot;card-title&quot;&gt;流水测试&lt;/view&gt;
+
+  &lt;view
+    class=&quot;btn {{flowing ? &#x27;btn-ghost&#x27; : &#x27;btn-primary&#x27;}}&quot;
+    bindtap=&quot;onFlow&quot;
+  &gt;
+    {{flowing ? &#x27;正在流水…&#x27; : &#x27;流水闪一遍&#x27;}}
+  &lt;/view&gt;
+
+  &lt;view class=&quot;tip-small&quot;&gt;按一下发 6，八只灯从左到右亮一遍。&lt;/view&gt;
+&lt;/view&gt;</code></pre></div>
+<figure class="kfig svgfig wide"><svg viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 36-2　加这张卡之前和之后，界面上多了什么"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#7A8FA3"/></marker><marker id="arS" markerWidth="8" markerHeight="8" refX="1" refY="3.2" orient="auto"><path d="M7,0 L0,3.2 L7,6.4 z" fill="#7A8FA3"/></marker><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#C0392B"/></marker></defs><rect width="900" height="500" fill="#fff"/><text x="20" y="28" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="17" fill="#16324F" text-anchor="start" font-weight="700">加一个按钮，界面只多一张卡 —— 但代码要动六处</text><text x="20" y="50" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#7A8FA3" text-anchor="start" font-weight="400">左边是改之前，右边是改之后；橙色那张就是新加的</text><rect x="52" y="79" width="230" height="380" fill="#E9EEF4" rx="18"/><rect x="50" y="76" width="230" height="380" fill="#FFFFFF" stroke="#41607C" stroke-width="2.2" rx="18"/><path d="M 51 120 L 51 94 Q 51 77 68 77 L 262 77 Q 279 77 279 94 L 279 120 Z" fill="#E8F1FA"/><text x="165.0" y="104" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#16324F" text-anchor="middle" font-weight="700">消息下发</text><line x1="51" y1="120" x2="279" y2="120" stroke="#2E86C8" stroke-width="1.2"/><rect x="66" y="134" width="198" height="66" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="78" y="158" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="700">状态 · 未连接</text><rect x="66" y="212" width="198" height="66" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="78" y="236" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="700">流水灯 · 开关</text><rect x="66" y="290" width="198" height="66" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="78" y="314" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="700">蜂鸣器 · 点动</text><text x="165" y="392" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#7A8FA3" text-anchor="middle" font-weight="400">三张卡</text><text x="165" y="440" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#7A8FA3" text-anchor="middle" font-weight="700">改之前</text><line x1="292" y1="266" x2="378" y2="266" stroke="#E8890C" stroke-width="2" marker-end="url(#ar)"/><text x="335" y="250" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#E8890C" text-anchor="middle" font-weight="700">加</text><rect x="402" y="79" width="230" height="380" fill="#E9EEF4" rx="18"/><rect x="400" y="76" width="230" height="380" fill="#FFFFFF" stroke="#41607C" stroke-width="2.2" rx="18"/><path d="M 401 120 L 401 94 Q 401 77 418 77 L 612 77 Q 629 77 629 94 L 629 120 Z" fill="#E8F1FA"/><text x="515.0" y="104" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#16324F" text-anchor="middle" font-weight="700">消息下发</text><line x1="401" y1="120" x2="629" y2="120" stroke="#2E86C8" stroke-width="1.2"/><rect x="416" y="134" width="198" height="56" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="428" y="158" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="700">状态 · 未连接</text><rect x="416" y="198" width="198" height="56" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="428" y="222" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="700">流水灯 · 开关</text><rect x="416" y="262" width="198" height="56" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="428" y="286" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="700">蜂鸣器 · 点动</text><rect x="416" y="326" width="198" height="56" fill="#FDF1E7" stroke="#E8890C" stroke-width="2.2" rx="6"/><text x="428" y="350" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#E8890C" text-anchor="start" font-weight="700">流水测试 · 按一下</text><text x="515" y="404" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#7A8FA3" text-anchor="middle" font-weight="400">四张卡</text><text x="515" y="448" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#E8890C" text-anchor="middle" font-weight="700">改之后</text><text x="660" y="100" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#E8890C" text-anchor="start" font-weight="700">新加的这张卡</text><text x="660" y="124" font-family="Consolas,Menlo,monospace" font-size="12.2" fill="#7A8FA3" text-anchor="start" font-weight="400">对应 代码 38-4</text><line x1="636" y1="354" x2="654" y2="354" stroke="#E8890C" stroke-width="1.4"/><text x="660" y="348" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#41607C" text-anchor="start" font-weight="400">复制一块现成的</text><text x="660" y="366" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#41607C" text-anchor="start" font-weight="400">再改文字</text><text x="660" y="400" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#7A8FA3" text-anchor="start" font-weight="400">不要从空白开始写</text><text x="660" y="420" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#7A8FA3" text-anchor="start" font-weight="400">容易漏掉 class</text></svg><figcaption>图 36-2　加这张卡之前和之后，界面上多了什么</figcaption></figure>
+<div class="tbl-wrap"><div class="tcap">表 36-2　这块代码里每一行在干什么</div><table class="ktbl"><thead><tr><th>行</th><th>作用</th><th>能不能省</th></tr></thead><tbody><tr><td><code>&lt;view class="card"&gt;</code></td><td>一张白底卡片，和其它区块保持一致</td><td><b>不能省</b>，省了就没有白底和间距</td></tr><tr><td><code>class="card-title"</code></td><td>卡片标题（字号大、加粗）</td><td>不需要标题可以省</td></tr><tr><td><code>bindtap="onFlow"</code></td><td><b>核心</b>：点它执行 js 里的 onFlow</td><td><b>绝对不能省</b>，省了按钮就是块砖</td></tr><tr><td><code>{{flowing ? '正在流水…' : '流水闪一遍'}}</code></td><td>按状态换文字，让用户知道按到了</td><td>可以写死成"流水闪一遍"</td></tr><tr><td><code>class="tip-small"</code></td><td>灰色小字说明</td><td>可以省</td></tr></tbody></table></div>
+<div class="warn"><b>注意</b><span><b><code>bindtap</code> 的值必须和 js 里的方法名<b>一字不差</b>。</b><br>写成 <code>onflow</code>（小写 f）而方法是 <code>onFlow</code>，<b>不报错</b>，点了就是没反应。<br>排查办法：点一下，看开发者工具的 Console 有没有红字。<b>拼错的会报"找不到这个方法"。</b></span></div></section><section class="ksec" id="s6"><h4>36.7 第⑤步：样式（可选但建议）</h4><p class="kp">如果新块直接用了 <code>btn</code>、<code>card</code> 这些<b>已有的类</b>，<b>这一步可以完全跳过</b> —— 样式是现成的。</p>
+<p class="kp">只有想做出<b>和别人不一样的样子</b>时才加。比如想让流水按钮是橙色的方角：</p>
+<div class="code-wrap"><div class="ccap">代码 36-5　在 led.wxss 末尾加自己的类</div><pre class="code"><code>/* 流水按钮：橙色描边，与主按钮区分开 */
+.btn-flow {
+  border: 2px solid #C2410C;
+  color: #C2410C;
+  background: #FDF1E7;
+  border-radius: 8rpx;      /* 方一点，和别的圆角按钮区分 */
+}
+.btn-flow.on {
+  background: #C2410C;
+  color: #fff;
+}</code></pre></div>
+<div class="note"><b>提示</b><span><b>尺寸单位用 <code>rpx</code> 不用 <code>px</code>。</b><br><code>rpx</code> 会按屏幕宽度自动缩放：<b>750rpx 永远等于屏幕宽度</b>。用 <code>px</code> 写死，在不同手机上比例会不一样。</span></div></section><section class="ksec" id="s7"><h4>36.8 第⑥步：下位机加 case（最容易漏）</h4><p class="kp">小程序这边发的字符，下位机<b>必须有一个 <code>case</code> 接住</b>。</p>
+<div class="code-wrap"><div class="ccap">代码 36-6　main.c 的 switch 里加一个分支</div><pre class="code"><code>// 前面的 delms、Init_UART 不变
+
+// 新增一个&quot;流水一次&quot;的函数
+void FlowOnce()
+{
+    uchar i;
+    for (i = 0; i &lt; 8; i++)
+    {
+        P1 = ~(1 &lt;&lt; i);      // 只有第 i 位为 0，其它全 1 → 只亮一只
+        delms(120);          // 每只亮 120 ms
+    }
+    P1 = 0xff;               // 走完全灭
+}
+
+void main()
+{
+    Init_UART();
+    BEEP = 1;
+    while (1)
+    {
+        switch (a)
+        {
+            case &#x27;2&#x27;: P1 = 0x00; break;        // 全亮
+            case &#x27;1&#x27;: P1 = 0xff; break;        // 全灭
+            case &#x27;4&#x27;: BEEP = 0;  break;        // 按下
+            case &#x27;3&#x27;: BEEP = 1;  break;        // 弹起
+            case &#x27;6&#x27;: FlowOnce(); a = 0; break;   // ★ 新增，a=0 防止重复触发
+        }
+    }
+}</code></pre></div>
+<div class="warn"><b>注意</b><span><b>那句 <code>a = 0;</code> 是必须的，不能省。</b><br>因为 <code>a</code> 是<b>保持型变量</b>，主循环每转一圈都会拿它去 <code>switch</code> 一次。如果执行完不清零，<b>流水会一遍接一遍地跑，永远停不下来。</b><br>清成 <code>0</code> 之后，<code>switch</code> 里没有 <code>case '\0'</code>，就等于"不匹配、什么都不做"，等待下一个字符。<br><b>规律：保持型变量 + 一次性动作 → 执行完必须清零。</b></span></div>
+<div class="note"><b>提示</b><span><b><code>~(1 &lt;&lt; i)</code> 是什么：</b><br>当 i=0 时，<code>1&lt;&lt;0</code> 是 <code>0000 0001</code>，取反后 <code>1111 1110</code> —— <b>只有最低位是 0</b>。<br>板上是低电平点亮，所以<b>只有第一只灯亮</b>。i 从 0 数到 7，就形成从左到右的流水。</span></div></section><section class="ksec" id="s8"><h4>36.9 删一个按钮：反过来走，但要多做一件事</h4><p class="kp"><b>删不是简单地把代码划掉。</b>删掉之后，其它地方可能还在"引用"它。</p>
+<div class="tbl-wrap"><div class="tcap">表 36-3　删按钮的六步（倒着来）</div><table class="ktbl"><thead><tr><th>序</th><th>删什么</th><th>要注意</th></tr></thead><tbody><tr><td>①</td><td>wxml 里那一块控件</td><td><b>先删它</b>，界面立刻干净</td></tr><tr><td>②</td><td>wxss 里只给它用的类</td><td>查一下别的块有没有共用，<b>共用的不能删</b></td></tr><tr><td>③</td><td>js 里的 <code>onXxx()</code> 方法</td><td>整个方法删掉</td></tr><tr><td>④</td><td>js 的 <code>data</code> 里只给它用的变量</td><td>同样是"只给它用"才删</td></tr><tr><td>⑤</td><td>js 的 <code>CMD</code> 里那个常量</td><td><b>检查还有没有别处引用</b></td></tr><tr><td>⑥</td><td><code>main.c</code> 里那个 <code>case</code></td><td>可留可删，留着不影响</td></tr></tbody></table></div>
+<p class="kp"><b>"孤儿代码"是什么：</b>删了界面，但 js 里的方法和常量还在。它们不再被调用，<b>看着像没用，其实还占着名字</b>。</p>
+<figure class="kfig svgfig wide"><svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 36-3　界面删了、方法和常量还在：搜一次就知道删没删干净"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#7A8FA3"/></marker><marker id="arS" markerWidth="8" markerHeight="8" refX="1" refY="3.2" orient="auto"><path d="M7,0 L0,3.2 L7,6.4 z" fill="#7A8FA3"/></marker><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#C0392B"/></marker></defs><rect width="900" height="400" fill="#fff"/><text x="20" y="28" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="17" fill="#16324F" text-anchor="start" font-weight="700">删按钮最容易留下的东西：孤儿代码</text><text x="20" y="50" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#7A8FA3" text-anchor="start" font-weight="400">界面删了，js 里的方法和常量还留着；它们没人调用，却还占着名字</text><rect x="60" y="86" width="220" height="110" fill="#F2F4F7" stroke="#7A8FA3" stroke-width="1.8" rx="8"/><text x="170" y="114" font-family="Consolas,Menlo,monospace" font-size="13" fill="#7A8FA3" text-anchor="middle" font-weight="700">wxml</text><text x="170" y="142" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="middle" font-weight="400">那一块控件</text><text x="170" y="172" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="14" fill="#7A8FA3" text-anchor="middle" font-weight="700">已删</text><circle cx="256" cy="106" r="10" fill="#7A8FA3"/><text x="256" y="111" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#fff" text-anchor="middle" font-weight="700">✓</text><rect x="340" y="86" width="220" height="110" fill="#FDECEA" stroke="#C0392B" stroke-width="1.8" rx="8"/><text x="450" y="114" font-family="Consolas,Menlo,monospace" font-size="13" fill="#C0392B" text-anchor="middle" font-weight="700">js</text><text x="450" y="142" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="middle" font-weight="400">onFlow() 方法</text><text x="450" y="172" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="14" fill="#C0392B" text-anchor="middle" font-weight="700">还在</text><rect x="620" y="86" width="220" height="110" fill="#FDECEA" stroke="#C0392B" stroke-width="1.8" rx="8"/><text x="730" y="114" font-family="Consolas,Menlo,monospace" font-size="13" fill="#C0392B" text-anchor="middle" font-weight="700">CMD</text><text x="730" y="142" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="middle" font-weight="400">LED_FLOW: '6'</text><text x="730" y="172" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="14" fill="#C0392B" text-anchor="middle" font-weight="700">还在</text><rect x="60" y="228" width="480" height="46" fill="#FFFFFF" stroke="#2E86C8" stroke-width="1.8" rx="6"/><text x="76" y="257" font-family="Consolas,Menlo,monospace" font-size="13" fill="#16324F" text-anchor="start" font-weight="400">搜索：onFlow</text><text x="560" y="257" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="14" fill="#C0392B" text-anchor="start" font-weight="700">→  还有 2 处</text><text x="60" y="300" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="600">这个数字必须是 0。不是 0 就说明没删干净。</text><rect x="60" y="322" width="800" height="56" fill="#FAF6EE" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="76" y="344" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#E8890C" text-anchor="start" font-weight="700">危害①</text><text x="126" y="344" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#41607C" text-anchor="start" font-weight="400">下次想加同名功能，名字被占用了，只能叫 onFlow2，越堆越乱</text><text x="76" y="366" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#E8890C" text-anchor="start" font-weight="700">危害②</text><text x="126" y="366" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#41607C" text-anchor="start" font-weight="400">看代码的人以为它还在用，不敢删也看不懂它为什么存在</text></svg><figcaption>图 36-3　界面删了、方法和常量还在：搜一次就知道删没删干净</figcaption></figure>
+<div class="warn"><b>注意</b><span><b>孤儿代码的两个真实危害：</b><br>① 下次有人想加一个同名功能，发现名字被占用了，只能改成 <code>onFlow2</code>，越堆越乱；<br>② 看代码的人以为它还在被使用，<b>不敢删、也看不懂它为什么存在</b>。<br><b>所以删代码的标准是：删完之后，全文搜索那个名字，应该搜不到。</b></span></div>
+<div class="note"><b>提示</b><span><b>一个安全的检查顺序：</b>先删 wxml → 编译，报错会告诉你哪个方法找不到了 → 删方法 → 再编译，报错会告诉你哪个常量没定义 → 删常量。<br><b>让编译器帮你找引用，比自己猜靠谱。</b></span></div></section><section class="ksec" id="s9"><h4>36.10 加按钮时的四个常见错误</h4><div class="tbl-wrap"><div class="tcap">表 36-4　四个错误，全都不报错</div><table class="ktbl"><thead><tr><th>现象</th><th>原因</th><th>怎么排</th></tr></thead><tbody><tr><td>点了完全没反应，Console 有红字</td><td><b>bindtap 的值和方法名不一致</b>（大小写、拼写）</td><td>逐字对照，注意大小写</td></tr><tr><td>点了没反应，Console 没红字</td><td><b>下位机没有对应 case</b>，字符被丢掉</td><td>拆模块，串口助手直接发那个字符验</td></tr><tr><td>按钮显示"按下"但不弹回</td><td><b>一次性动作用了开关的写法，没复位</b></td><td>加 <code>setTimeout</code> 或发送完立刻 setData</td></tr><tr><td>按一下，动作连做很多遍</td><td><b>下位机执行完没把 <code>a</code> 清零</b></td><td>加 <code>a = 0;</code></td></tr></tbody></table></div></section>
+    </section>
+
+    <section class="part" id="part3">
+      <h4 class="part-t"><span>三</span>任务单与实操</h4>
+
+      <div class="sub-h">接线要点</div>
+      <ul class="wire"><li><b>本页仍不改硬件</b>：模块、接线、AT 配置全部沿用上一页</li><li>只在<b>下位机程序</b>里新增一个函数与一个 <code>case</code></li><li>改完下位机要<b>拆下模块再烧</b>（模块和下载器抢同一条串口线）</li></ul>
+
+      <div class="sub-h">操作步骤</div>
+      <div class="steps"><div class="step"><div class="step-n">1</div><div class="step-b"><b>先用一句话写清需求</b><p>在纸上写："加一个按钮，按一下发 6，八只灯从左到右亮一遍。"。 <b>判据：</b><b>三件事齐全</b>：界面形态、发什么、对方做什么。 <b>不对就查：</b>说不清"对方做什么"，就先别动手 —— 否则一定卡在最后一步。</p></div></div><div class="step"><div class="step-n">2</div><div class="step-b"><b>按六步走，每步编译一次</b><p>顺序：data → CMD → 方法 → wxml → wxss → main.c。<b>每改完一处就编译一次。</b>。 <b>判据：</b>每次编译都<b>没有红字报错</b>。 <b>不对就查：</b>一次性改完六处再编译，出错时<b>不知道是哪一处</b>的错。</p></div></div><div class="step"><div class="step-n">3</div><div class="step-b"><b>先用日志验证"发出去了"</b><p>连上模块，按新按钮，看发送记录里有没有"流水一次 → 6"。 <b>判据：</b><b>日志里出现这一行</b>，说明小程序这半边通了。 <b>不对就查：</b>没有这一行：问题在小程序（大概率是 bindtap 名字或 CMD 常量）。<b>先别动下位机。</b>。</p></div></div><div class="step"><div class="step-n">4</div><div class="step-b"><b>再验证"下位机认得这个字符"</b><p><b>拆下模块</b>，用串口助手直接给板子发 <code>6</code>。 <b>判据：</b><b>灯从左到右亮一遍</b>。 <b>不对就查：</b>灯不动：问题在下位机 —— 要么没加 <code>case</code>，要么没重烧。</p></div></div><div class="step"><div class="step-n">5</div><div class="step-b"><b>整机联调</b><p>断电 → 模块插回板（<b>不交叉</b>）→ 上电 → 小程序连接 → 按新按钮。 <b>判据：</b><b>按一下就流水一遍，不会连跑。</b>。 <b>不对就查：</b>连着跑不停：<code>a</code> 没清零。</p></div></div><div class="step"><div class="step-n">6</div><div class="step-b"><b>验证删按钮的干净程度</b><p>把刚加的东西全删掉，然后在工程里<b>搜索 <code>onFlow</code></b>。 <b>判据：</b><b>搜不到任何结果</b>，说明没留孤儿。 <b>不对就查：</b>还搜得到：说明某处没删干净，回去补删。</p></div></div></div>
+    </section>
+
+    <section class="part" id="part4">
+      <h4 class="part-t"><span>四</span>验收标准</h4>
+      <table class="atbl">
+        <thead><tr><th>验收项</th><th>标准 / 现象</th><th>达标</th></tr></thead>
+        <tbody><tr><td>能说出六步</td><td>不看表说出加一个按钮要动哪六处</td><td class="ck">□</td></tr><tr><td>能解释为什么集中在 CMD</td><td>说出"指令要和 case 一一对应，集中才好核对"</td><td class="ck">□</td></tr><tr><td>能解释 a 为什么要清零</td><td><b>说出 a 是保持型变量，不清零会重复触发</b></td><td class="ck">□</td></tr><tr><td>新按钮工作正常</td><td>按一下流水一遍，不连跑、不卡住</td><td class="ck">□</td></tr><tr><td>删得干净</td><td>删完后搜 <code>onFlow</code> 和 <code>LED_FLOW</code> 均无结果</td><td class="ck">□</td></tr><tr><td>能说出孤儿代码的危害</td><td>至少说出一点（占用名字 / 误导后来人）</td><td class="ck">□</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="part" id="part5">
+      <h4 class="part-t"><span>五</span>本节小结与延伸</h4>
+      <div class="sum-box">
+        <span class="blk-lbl">【小结】</span><p>这一页给的是<b>一套固定套路</b>，不是零散知识点。<br>加一个按钮 = 改六处：<b>data → CMD → 方法 → wxml → wxss → main.c</b>。<br>四个关键认识：<br><b>① 指令集中在 <code>CMD</code> 里。</b>因为指令要和下位机的 <code>case</code> 一一对应，集中才能一眼核对。<br><b>② 一次性动作要自己复位。</b>开关是保持型，按钮是瞬时型，不能混用同一套写法。<br><b>③ 下位机是另一半，不能忘。</b>"小程序发送成功"和"板子有反应"之间，还差一个 <code>case</code>。<br><b>④ 保持型变量 + 一次性动作 → 执行完必须清零。</b>不清零就会连跑不停。</p>
+      </div>
+      <div class="hw-box">
+        <span class="blk-lbl">【拓展作业】</span><p>① <b>再加两个按钮</b>：<code>7</code> 做"从右到左流水"，<code>8</code> 做"全亮灭闪三次"。要求按六步走，每步都编译，并把"先验小程序、再验下位机"的分层排查过程记下来。<br>② <b>做一个"删干净"的检查工具</b>：在微信开发者工具的搜索框里，用 <code>CMD\.</code> 搜出所有引用了常量的地方，对比 <code>CMD</code> 对象里定义的项，<b>看有没有定义了但没人用的</b>。<br>③ 思考：<b>如果把"流水一次"改成"长按期间一直流水"，界面和程序要怎么改？</b>（提示：参考蜂鸣器的 <code>touchstart</code> / <code>touchend</code>，但这次下位机也需要配合 —— 想想为什么。）</p>
+      </div>
+    </section>
+
+    
+
+    <section class="part" id="part6">
+      <h4 class="part-t"><span>六</span>学习笔记</h4>
+      <div class="lines"><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+
+  </div>
+
+  <footer class="sf">
+    <span>链路接入与协议栈　·　活页 36 / 41</span>
+    <span>《移动互联通讯协议开发》活页式教材</span>
+  </footer>
+</article>
+
+<div class="pgnav-b"><a href="index.html">↑ 返回目录</a><a href="index.html">《移动互联通讯协议开发》活页式教材</a></div>
+<button class="side-btn" id="sideBtn" title="目录" aria-label="打开本页目录">☰</button>
+<script>
+(function(){
+  var bar = document.querySelector('.side');
+  var btn = document.getElementById('sideBtn');
+  if (!bar) return;
+  if (btn) btn.addEventListener('click', function(){
+    document.body.classList.toggle('nav-open');
+  });
+  var links = [].slice.call(bar.querySelectorAll('a[href^="#"]'));
+  var items = links.map(function(a){
+    return { el: a, t: document.getElementById(a.getAttribute('href').slice(1)) };
+  }).filter(function(o){ return o.t; });
+  function mark(){
+    var cur = null;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].t.getBoundingClientRect().top <= 130) cur = items[i];
+      else break;
+    }
+    links.forEach(function(a){ a.classList.remove('act'); });
+    if (cur) cur.el.classList.add('act');
+  }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+})();
+</script>
+</body>
+</html>

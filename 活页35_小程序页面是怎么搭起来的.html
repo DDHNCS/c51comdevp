@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>35 小程序页面是怎么搭起来的 · 移动互联通讯协议开发</title>
+<style>
+:root{
+  --ink:#16324F; --ink2:#41607C; --ink3:#7A8FA3; --line:#DCE5EE; --line2:#EEF3F8;
+  --bg:#F6F9FC; --white:#fff; --accent:#2E86C8;
+  --sans:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  line-height:1.85;-webkit-font-smoothing:antialiased;font-size:15.8px}
+
+/* ============ 封面 ============ */
+.cover{position:relative;overflow:hidden;background:var(--white);
+  min-height:90vh;display:flex;flex-direction:column;justify-content:center;
+  padding:7vw 8vw;border-bottom:1px solid var(--line)}
+.cbars{position:absolute;top:0;left:0;right:0;height:9px;display:flex}
+.cbars i{flex:1}
+.cinstall{font-size:13px;letter-spacing:.22em;color:var(--ink3);margin-bottom:26px}
+.cover h1{margin:0 0 12px;font-size:clamp(30px,4.6vw,54px);line-height:1.22;letter-spacing:.01em}
+.cover .h2{font-size:clamp(15px,1.9vw,21px);font-weight:400;color:var(--ink2);margin:0 0 10px}
+.cover .rule{width:84px;height:5px;background:var(--accent);border-radius:3px;margin:26px 0 24px}
+.cmeta{display:flex;flex-wrap:wrap;gap:10px 30px;font-size:14.5px;color:var(--ink2);margin-bottom:30px}
+.cmeta b{color:var(--ink);font-weight:600}
+.cdesc{max-width:680px;font-size:15px;color:var(--ink2);line-height:1.9}
+.cdeco{position:absolute;right:-70px;bottom:-80px;display:flex;gap:20px;opacity:.55}
+.cdeco i{display:block;border-radius:50%}
+.cdeco i:nth-child(1){width:200px;height:200px;background:#E8F3FB}
+.cdeco i:nth-child(2){width:120px;height:120px;background:#E4F5F6;align-self:flex-end}
+.cdeco i:nth-child(3){width:76px;height:76px;background:#FEF3E2;align-self:flex-start}
+
+/* ============ 前言 ============ */
+.preface{padding:64px 8vw;background:var(--white);border-bottom:1px solid var(--line)}
+.preface h2{font-size:25px;margin:0 0 22px}
+.preface p{margin:0 0 14px;font-size:15px;color:var(--ink2);line-height:1.95;text-align:justify}
+.preface p:last-child{margin-bottom:0}
+
+/* ============ 使用说明 ============ */
+.guide{padding:60px 8vw;background:var(--bg)}
+.guide h2{font-size:25px;margin:0 0 8px}
+.guide>.lead{color:var(--ink2);font-size:15px;margin:0 0 30px;max-width:820px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:16px}
+.gcard{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.gcard h4{margin:0 0 9px;font-size:15.5px;display:flex;align-items:center;gap:9px}
+.gcard h4 em{width:23px;height:23px;border-radius:7px;display:inline-flex;align-items:center;
+  justify-content:center;font-size:12px;font-style:normal;color:#fff;font-weight:600}
+.gcard p{margin:0;font-size:13.8px;color:var(--ink2);line-height:1.75}
+
+/* ============ 目录 ============ */
+.toc{padding:60px 8vw 44px;background:var(--white);border-top:1px solid var(--line)}
+.toc h2{font-size:25px;margin:0 0 6px}
+.toc>.lead{color:var(--ink2);font-size:14.5px;margin:0 0 28px}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.nmod{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--c);
+  border-radius:12px;padding:20px 22px 14px}
+.nhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ntag{font-size:12.5px;font-weight:600;color:var(--c);background:var(--tint);padding:2px 9px;border-radius:5px}
+.nhrs{font-size:12px;color:var(--ink3)}
+.nmod h4{margin:4px 0;font-size:16.5px}
+.ndesc{margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.nlist{list-style:none;margin:0;padding:0;border-top:1px dashed var(--line)}
+.nlist li{border-bottom:1px dashed var(--line)}
+.nlist a{display:flex;gap:10px;padding:8px 2px;text-decoration:none;color:var(--ink);line-height:1.55}
+.nlist a:hover{color:var(--c)}
+.nlist .n{color:var(--c);font-family:var(--mono);font-size:12px;flex:0 0 auto;padding-top:3px}
+.nlist .t{font-size:13.5px}
+
+/* ============ 活页主体 ============ */
+.sheets{padding:26px 5vw 80px}
+.sheets-h{font-size:25px;margin:24px 0 4px 2.4vw}
+.sheets-s{color:var(--ink2);font-size:14px;margin:0 0 26px 2.4vw}
+
+.sheet{max-width:1000px;margin:0 auto 40px;background:var(--white);
+  border:1px solid var(--line);border-radius:16px;overflow:hidden}
+
+/* 页眉 */
+.sh{padding:24px 34px 20px;background:var(--tint);border-bottom:3px solid var(--c)}
+.sh-top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:10px}
+.sh-no{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--c);
+  background:rgba(255,255,255,.8);padding:3px 11px;border-radius:6px}
+.sh-meta{font-size:12.5px;color:var(--c);opacity:.9}
+.sh h3{margin:0 0 7px;font-size:clamp(20px,2.3vw,27px);line-height:1.32;color:var(--ink)}
+.sh-sub{margin:0;font-size:14px;color:var(--ink2)}
+
+/* 段落容器 */
+.sb{padding:8px 34px 4px}
+.part{padding:22px 0;border-bottom:1px solid var(--line2)}
+.part:last-child{border-bottom:none}
+.part-t{display:flex;align-items:center;gap:11px;margin:0 0 18px;font-size:17.5px;color:var(--ink)}
+.part-t span{width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;flex:0 0 auto}
+
+/* 任务描述 */
+.task-box{background:#F4F8FC;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+  padding:16px 20px;margin-bottom:18px}
+.task-box .task-lbl{display:block;font-size:14px;color:var(--accent);font-weight:700;margin-bottom:6px}
+.task-box b{color:var(--ink);font-weight:700}   /* 正文加粗：行内、深色，与全书一致 */
+.task-box p{margin:0;font-size:14.8px;color:var(--ink);line-height:1.9;text-align:justify}
+
+/* 学习目标 */
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.gcol{background:#FBFCFE;border:1px solid var(--line);border-radius:10px;padding:14px 18px;
+  border-top:3px solid var(--line)}
+.gcol h5{margin:0 0 9px;font-size:14px;color:var(--ink);padding-bottom:7px;border-bottom:1px dashed var(--line)}
+.gcol ul{margin:0;padding-left:18px}
+.gcol li{font-size:13.6px;color:var(--ink2);line-height:1.75;margin-bottom:5px}
+/* 三类目标：知识=蓝、技能=橙、素养=绿 */
+.gcol.g-know{background:#F4F9FD;border-color:#C6DDF0;border-top-color:#2E86C8}
+.gcol.g-know h5{color:#20699C;border-bottom-color:#C6DDF0}
+.gcol.g-know li{color:#2B5573}
+.gcol.g-skill{background:#FEF8F1;border-color:#F3DCC0;border-top-color:#E8890C}
+.gcol.g-skill h5{color:#B96C08;border-bottom-color:#F3DCC0}
+.gcol.g-skill li{color:#76501F}
+.gcol.g-quality{background:#F3FBF6;border-color:#C3E5D0;border-top-color:#27AE60}
+.gcol.g-quality h5{color:#1D7F48;border-bottom-color:#C3E5D0}
+.gcol.g-quality li{color:#2C5D42}
+
+/* 知识小节 */
+.ksec{margin-bottom:22px}
+.ksec:last-child{margin-bottom:0}
+.ksec h4{margin:0 0 12px;font-size:16px;color:var(--ink);padding-left:11px;
+  border-left:3px solid var(--accent);line-height:1.4}
+.kp{margin:0 0 12px;font-size:15.6px;line-height:1.95;color:var(--ink);text-align:justify}
+.kp b,.klist b{color:#0E5A8A;font-weight:600}
+.klead{margin:0 0 12px;font-size:15.8px;line-height:1.9;color:var(--ink);
+  background:#F7FAFD;padding:12px 16px;border-radius:8px}
+.klist{margin:0 0 14px;padding-left:22px}
+.klist li{font-size:14.6px;line-height:1.9;color:var(--ink);margin-bottom:7px}
+.klist.num{list-style:none;padding-left:0}
+.klist.num li{background:#FBFCFE;border:1px solid var(--line2);border-radius:8px;
+  padding:9px 14px;margin-bottom:7px}
+
+/* 表格 */
+.tbl-wrap{margin:16px 0 18px;overflow-x:auto}
+.tcap{font-size:13.8px;color:var(--ink2);text-align:center;margin-bottom:7px;font-weight:600}
+.ktbl{width:100%;border-collapse:collapse;font-size:13.6px;background:var(--white)}
+.ktbl th{background:#EDF3F9;color:var(--ink);font-weight:600;text-align:left;
+  padding:9px 12px;border:1px solid var(--line)}
+.ktbl td{padding:9px 12px;border:1px solid var(--line);color:var(--ink2);
+  line-height:1.7;vertical-align:top}
+.ktbl tbody tr:nth-child(even){background:#FBFCFE}
+
+/* 代码 */
+.code-wrap{margin:16px 0 18px}
+.ccap{font-size:13.8px;color:var(--ink2);margin-bottom:7px;font-weight:600}
+.code{background:#F7FAFD;border:1px solid var(--line);border-left:3px solid #5C589E;
+  border-radius:0 8px 8px 0;padding:15px 18px;overflow-x:auto;margin:0}
+.code code{font-family:var(--mono);font-size:13.8px;line-height:1.72;color:#1B3B5C;
+  white-space:pre;display:block}
+
+/* 公式 */
+.xlink{color:var(--accent);text-decoration:none;border-bottom:1px dashed currentColor;
+  padding-bottom:1px;font-weight:600}
+.xlink:hover{color:var(--c);border-bottom-style:solid}
+.lnkbox{background:#F4F8FC;border-left:3px solid var(--c);border-radius:6px;
+  padding:11px 16px;margin:14px 0;font-size:14.6px;color:var(--ink2);line-height:1.75}
+.lnkbox b{color:var(--ink)}
+
+.formula{background:#F0EBF9;border-radius:8px;padding:13px 18px;margin:14px 0;
+  font-family:var(--mono);font-size:14px;color:#4A3D7A;text-align:center;line-height:1.8}
+
+/* 提示框 */
+.note,.warn,.proto-box{margin:14px 0;padding:13px 18px;border-radius:8px;font-size:14.2px;line-height:1.8}
+.note{background:#EAF6EE;border-left:3px solid #27AE60}
+.note b{color:#1B7A45;margin-right:8px}
+.warn{background:#FEF3E2;border-left:3px solid #E8890C}
+.warn b{color:#A85E00;margin-right:8px}
+.proto-box{background:#F0EBF9;border-left:3px solid #8E6FC4}
+.proto-box b{color:#5F4B94;margin-right:8px}
+.note span,.warn span,.proto-box span{color:var(--ink2)}
+
+/* 图片 */
+.kfig{margin:0;background:#F8FBFD;border:1px solid var(--line);border-radius:9px;
+  padding:10px;text-align:center}
+.kfig img{max-width:100%;max-height:250px;object-fit:contain;display:block;margin:0 auto}
+.kfig figcaption{font-size:13.2px;color:var(--ink3);margin-top:8px}
+.kfig.wide img{max-height:none;width:100%}
+.kfig[style] img{max-height:none;width:100%}
+/* 设了 max-width 的图（窄图）：整块水平居中，两侧留白对称 */
+.kfig[style]{margin-left:auto;margin-right:auto}
+.mono{font-family:var(--mono);font-size:.93em;color:var(--accent);
+  background:#F2F7FC;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.kfig.wide{background:#fff}
+.svgfig{background:#fff;padding:14px 12px 10px}
+.svgfig svg{width:100%;height:auto;display:block;margin:0 auto;max-width:660px}
+.svgfig.wide svg{max-width:100%}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;
+  margin:16px 0 4px}
+
+/* 接线与步骤 */
+.sub-h{font-size:14.5px;color:var(--ink);font-weight:600;margin:16px 0 10px;
+  padding-bottom:7px;border-bottom:1px dashed var(--line)}
+.wire{margin:0 0 6px;padding-left:20px;list-style:none}
+.wire li{font-size:14.4px;line-height:1.85;color:var(--ink2);margin-bottom:7px;position:relative;padding-left:16px}
+.wire li::before{content:"▪";position:absolute;left:0;color:var(--accent)}
+
+.steps{display:grid;gap:10px;margin-top:4px}
+.step{display:flex;gap:14px;background:#FBFCFE;border:1px solid var(--line2);
+  border-radius:10px;padding:13px 17px}
+.step-n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.step-b > b{display:block;font-size:14.4px;color:var(--ink);margin-bottom:4px}
+.step-b p{margin:0;font-size:14.6px;color:var(--ink2);line-height:1.8}
+
+/* 验收表 */
+.atbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.atbl th{background:#EDF3F9;color:var(--ink);font-weight:600;padding:9px 12px;
+  border:1px solid var(--line);text-align:left}
+.atbl td{padding:10px 12px;border:1px solid var(--line);color:var(--ink2);line-height:1.7}
+.atbl th:nth-child(3),.atbl td:nth-child(3){width:66px;text-align:center}
+.atbl td.ck{color:var(--ink3);font-size:16px}
+
+/* 小结 */
+.sum-box,.hw-box{margin:0 0 13px;padding:15px 19px;border-radius:9px}
+.sum-box{background:#F4F8FC;border-left:3px solid var(--accent)}
+.hw-box{background:#FBF7EF;border-left:3px solid #CBA135}
+.sum-box .blk-lbl,.hw-box .blk-lbl{display:block;font-size:14px;margin-bottom:6px}
+.sum-box .blk-lbl{color:var(--accent);font-weight:700}
+.hw-box .blk-lbl{color:#9A7818;font-weight:700}
+.sum-box b,.hw-box b{color:var(--ink);font-weight:700}   /* 正文加粗：行内，不换行 */
+.sum-box p,.hw-box p{margin:0;font-size:14.4px;color:var(--ink);line-height:1.9;text-align:justify}
+
+/* 笔记 */
+.lines i{display:block;border-bottom:1px dashed var(--line);height:30px}
+
+/* 页脚 */
+.sf{display:flex;justify-content:space-between;gap:12px;padding:13px 34px;
+  border-top:1px solid var(--line);font-size:12px;color:var(--ink3);background:#FCFDFE}
+
+/* ============ 打印 ============ */
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .cover{min-height:auto;page-break-after:always;padding:40mm 18mm}
+  .preface,.guide,.toc{page-break-after:always}
+  /* 每份 HTML 只有一个 .sheet，不需要强制分页；
+     否则 </article> 之后的导航条会被挤到新页，产生空白页 */
+  .sheet{page-break-after:auto;border:none;border-radius:0;margin:0;max-width:none}
+  .pgnav-b,.side-btn,.side{display:none}
+  .code code{font-size:9pt}
+  .kfig img{max-height:150px}
+  /* 图和图注必须在一起：否则会出现"图在上页底、图注在下页顶" */
+  .kfig,.kfig.wide{page-break-inside:avoid;break-inside:avoid}
+  .sh{padding:14px 0 10px;background:#fff;border-bottom:2px solid #333}
+  .sb{padding:4px 0}
+  /* 页脚信息（模块名 + 活页 35/41）在页首标题区已有，打印时去掉，
+     否则它会单独占一页 */
+  .sf{display:none}
+  /* 学习笔记区整体不拆页：标题和横线必须在一起 */
+  .part{page-break-inside:avoid;break-inside:avoid}
+  .lines i{height:26px}
+}
+
+/* ============ 响应式 ============ */
+@media (max-width:860px){
+  body{font-size:14.5px}
+  .cover{padding:14vw 7vw}
+  .preface,.guide,.toc{padding:44px 7vw}
+  .sheets{padding:20px 4vw 60px}
+  .sh{padding:18px 20px 15px}
+  .sh-top{flex-direction:column;align-items:flex-start;gap:6px}
+  .sb{padding:6px 20px 2px}
+  .sf{padding:11px 20px;flex-direction:column;gap:3px}
+  .goals,.figrow{grid-template-columns:1fr}
+  .ktbl{font-size:12.8px}
+  .ktbl th,.ktbl td{padding:7px 9px}
+}
+</style>
+<style>
+.pgnav{max-width:1000px;margin:20px auto 0;padding:14px 20px;display:flex;
+  align-items:center;justify-content:space-between;gap:10px;
+  font-size:13.5px;border-bottom:1px solid var(--line)}
+.pgnav a{color:var(--ink2);text-decoration:none;padding:6px 12px;
+  border:1px solid var(--line);border-radius:7px;background:#fff;white-space:nowrap}
+.pgnav a:hover{border-color:var(--accent);color:var(--accent)}
+.pgnav .mid{color:var(--ink3);font-size:12.5px}
+.pgnav .off{color:#C3D0DB;border-style:dashed;pointer-events:none}
+.pgnav-b{max-width:1000px;margin:0 auto;padding:10px 20px 40px;
+  display:flex;justify-content:space-between;font-size:13.5px}
+.pgnav-b a{color:var(--ink3);text-decoration:none}
+.part,.ksec{scroll-margin-top:16px}
+
+/* ---------- 左侧导航栏 ---------- */
+.side{position:fixed;left:0;top:0;bottom:0;width:268px;overflow-y:auto;
+  background:#fff;border-right:1px solid var(--line);padding:16px 0 48px;
+  z-index:60;display:none;scrollbar-width:thin}
+body.nav-open .side{display:block}
+body.nav-open{padding-left:268px}
+.side-home{display:flex;align-items:center;gap:7px;margin:0 14px 14px;
+  padding:9px 12px;border:1px solid var(--line);border-radius:8px;
+  font-size:13.5px;color:var(--ink2);text-decoration:none;background:#FCFDFE}
+.side-home:hover{border-color:var(--accent);color:var(--accent);background:#F7FBFE}
+.side-home i{font-style:normal;font-size:15px;line-height:1}
+.side-t{margin:0 14px 8px;font-size:11.5px;letter-spacing:.14em;
+  color:var(--ink3);font-weight:600}
+.side nav{padding:0 8px}
+.side .sp{display:flex;align-items:center;gap:8px;margin:2px 0;
+  padding:7px 9px;border-radius:7px;font-size:13.2px;color:var(--ink);
+  text-decoration:none;font-weight:600;line-height:1.5}
+.side .sp:hover{background:#F2F8FD;color:var(--accent)}
+.side .sp b{flex:0 0 19px;height:19px;border-radius:5px;background:var(--tint);
+  color:var(--c);font-size:11.5px;font-weight:700;display:flex;
+  align-items:center;justify-content:center}
+.side .ss{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;margin:1px 0 1px 16px;padding:4px 8px 4px 11px;
+  border-left:1px solid var(--line);font-size:12px;color:var(--ink3);
+  text-decoration:none;line-height:1.45}
+.side .ss:hover{color:var(--accent);border-left-color:var(--accent)}
+.side .sp.act,.side .ss.act{background:#EAF4FD;color:var(--accent);
+  border-left-color:var(--accent)}
+.side .sf{margin:16px 14px 0;padding-top:12px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--ink3);line-height:1.7}
+.side-btn{display:flex;position:fixed;left:12px;bottom:16px;z-index:70;
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:#fff;box-shadow:0 2px 10px rgba(22,50,79,.14);font-size:17px;
+  color:var(--ink2);cursor:pointer;align-items:center;justify-content:center}
+@media (min-width:1280px){
+  .side{display:block}
+  body{padding-left:268px}
+  .side-btn{display:none}
+}
+@media print{
+  .pgnav,.pgnav-b,.side,.side-btn{display:none}
+  .sheet{page-break-after:auto;border:none;border-radius:0;margin:0;max-width:none}
+  body{background:#fff;padding:0}
+  .ksec,.part{page-break-inside:auto}
+}
+</style>
+</head>
+<body>
+<aside class="side" style="--c:#8E6FC4;--tint:#F0EBF9"><a class="side-home" href="index.html"><i>←</i>返回目录</a><div class="side-t">活页 35　本页导航</div><nav><a class="sp" href="#part1"><b>一</b>学习目标与任务描述</a><a class="sp" href="#part2"><b>二</b>知识链接与原理详解</a><a class="ss" href="#s0">35.1 三个文件，各管一件事</a><a class="ss" href="#s1">35.2 数据绑定：{{ }} 是把界面和变量缝在一起的线</a><a class="ss" href="#s2">35.3 setData：唯一能改界面的方法</a><a class="ss" href="#s3">35.4 事件绑定：用户动手之后执行哪个方法</a><a class="ss" href="#s4">35.5 五类控件速查</a><a class="ss" href="#s5">35.6 一条指令是怎么从手指到单片机的</a><a class="sp" href="#part3"><b>三</b>任务单与实操</a><a class="sp" href="#part4"><b>四</b>验收标准</a><a class="sp" href="#part5"><b>五</b>本节小结与延伸</a><a class="sp" href="#part6"><b>六</b>学习笔记</a></nav><div class="sf">小程序页面是怎么搭起来的</div></aside>
+<div class="pgnav"><a href="%E6%B4%BB%E9%A1%B534_%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%89%88%20BLE%20%E8%93%9D%E7%89%99%20DS18B20%20%E6%B8%A9%E5%BA%A6.html">← 上一页　微信小程序版 BLE 蓝牙 </a><span class="mid">活页 35 / 共 41 个活页　·　<a href="index.html" style="border:none;background:none;padding:0;color:var(--accent)">返回目录</a></span><a href="%E6%B4%BB%E9%A1%B536_%E7%BB%99%E6%8E%A7%E7%81%AF%E9%A1%B5%E5%8A%A0%E4%B8%80%E4%B8%AA%E6%8C%89%E9%92%AE.html">下一页 →　给控灯页加一个按钮</a></div>
+
+<article class="sheet" id="p35">
+  <header class="sh" style="--c:#8E6FC4;--tint:#F0EBF9">
+    <div class="sh-top">
+      <span class="sh-no">活页 35</span>
+      <span class="sh-meta">项目 35　|　链路接入与协议栈　|　2 学时</span>
+    </div>
+    <h3>小程序页面是怎么搭起来的</h3>
+    <p class="sh-sub">一个页面三个文件 —— 骨架、皮肤、大脑</p>
+  </header>
+
+  <div class="sb">
+
+    <section class="part" id="part1">
+      <h4 class="part-t"><span>一</span>学习目标与任务描述</h4>
+      <div class="task-box">
+        <span class="task-lbl">【任务描述】</span>
+        <p>前面两页你已经把小程序跑通了，但那是<b>照着代码抄</b>的。<br>从这一页起，要<b>自己改</b>它：加按钮、换传感器、做成小车遥控盘。<br>改之前必须先看清结构：<b>一个小程序页面就是三个文件，各管一件事。</b>分不清这三个文件，就会出现"我在 js 里改了样式怎么不变"这种问题。</p>
+      </div>
+      <div class="goals"><div class="gcol g-know"><h5>知识目标</h5><ul><li>说出一个页面的三个文件各管什么</li><li>解释 {{ }} 数据绑定的作用与 setData 的关系</li><li>区分 bindtap、bindchange、bindtouchstart 三种事件</li><li>说明为什么改了变量必须调 setData 界面才变</li></ul></div><div class="gcol g-skill"><h5>技能目标</h5><ul><li>能在 wxml 里找到一个控件的完整结构</li><li>能把界面上的控件和 js 里的 data 变量对应起来</li><li>能读出某个按钮被点击后执行的是哪个方法</li></ul></div><div class="gcol g-quality"><h5>素养目标</h5><ul><li>改别人的代码前先看结构，不急着动手</li><li>遇到"改了没反应"，先判断改的是哪一层</li></ul></div></div>
+    </section>
+
+    <section class="part" id="part2">
+      <h4 class="part-t"><span>二</span>知识链接与原理详解</h4>
+      <section class="ksec" id="s0"><h4>35.1 三个文件，各管一件事</h4><p class="kp">打开 <code>pages/led/</code> 目录，会看到四个文件。<b>前三个是必须的，第四个（led.json）只放页面标题之类的配置。</b></p>
+<div class="tbl-wrap"><div class="tcap">表 35-1　三个文件的分工</div><table class="ktbl"><thead><tr><th>文件</th><th>管什么</th><th>类比</th><th>改了会怎样</th></tr></thead><tbody><tr><td><code>led.wxml</code></td><td><b>骨架</b>：有哪些控件、怎么嵌套</td><td>盖房子的砖和墙</td><td><b>立刻看到</b>控件多了或少了</td></tr><tr><td><code>led.wxss</code></td><td><b>皮肤</b>：颜色、大小、间距、圆角</td><td>刷墙和贴瓷砖</td><td><b>立刻看到</b>外观变了</td></tr><tr><td><code>led.js</code></td><td><b>大脑</b>：变量、判断、发数据</td><td>住在里面的人</td><td>要<b>重新编译</b>才生效，而且只改行为不改外观</td></tr></tbody></table></div>
+<div class="note"><b>提示</b><span><b>最容易混的一句话：</b>"我在 js 里改了看到的东西，界面怎么没变？"<br>因为 <b>js 改的是变量，界面显示的是 wxml 里的 {{ }}</b>。变量和界面之间要靠 <code>setData</code> 才会连起来（见 35.3）。</span></div></section><section class="ksec" id="s1"><h4>35.2 数据绑定：{{ }} 是把界面和变量缝在一起的线</h4><p class="kp">wxml 里凡是写 <code>{{ }}</code> 的地方，显示的都是 js 里 <code>data</code> 的同名变量。</p>
+<div class="code-wrap"><div class="ccap">代码 35-1　界面的一行文字，来自 js 里的一个变量</div><pre class="code"><code>// ---------- led.js ----------
+Page({
+  data: {
+    statusText: &#x27;未连接&#x27;,      // 变量在这里
+    ledsOn: false
+  }
+})
+
+&lt;!-- ---------- led.wxml ---------- --&gt;
+&lt;view class=&quot;status&quot;&gt;
+  &lt;text&gt;{{statusText}}&lt;/text&gt;   &lt;!-- 显示 data.statusText --&gt;
+&lt;/view&gt;
+
+&lt;switch checked=&quot;{{ledsOn}}&quot; bindchange=&quot;onSwitch&quot; /&gt;</code></pre></div>
+<figure class="kfig svgfig wide"><svg viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 35-1　{{ }} 里写什么，界面上就显示 data 里的什么"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#7A8FA3"/></marker><marker id="arS" markerWidth="8" markerHeight="8" refX="1" refY="3.2" orient="auto"><path d="M7,0 L0,3.2 L7,6.4 z" fill="#7A8FA3"/></marker><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#C0392B"/></marker></defs><rect width="900" height="420" fill="#fff"/><text x="20" y="28" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="17" fill="#16324F" text-anchor="start" font-weight="700">界面上的每个 {{ }}，背后都是 data 里的一个变量</text><text x="20" y="50" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#7A8FA3" text-anchor="start" font-weight="400">图上的字与变量名一一对应；改了变量，界面不会自己跟着变（要靠 setData）</text><rect x="40" y="80" width="360" height="184" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><text x="60" y="106" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#2E86C8" text-anchor="start" font-weight="700">led.js</text><rect x="52" y="148" width="336" height="64" fill="#FDF3D7" rx="5"/><text x="60" y="140" font-family="Consolas,Menlo,monospace" font-size="13" fill="#41607C" text-anchor="start" font-weight="400">data: {</text><text x="60" y="170" font-family="Consolas,Menlo,monospace" font-size="13" fill="#2E86C8" text-anchor="start" font-weight="700">  statusText: '未连接',</text><text x="60" y="198" font-family="Consolas,Menlo,monospace" font-size="13" fill="#17A2B8" text-anchor="start" font-weight="700">  ledsOn: false</text><text x="60" y="234" font-family="Consolas,Menlo,monospace" font-size="13" fill="#41607C" text-anchor="start" font-weight="400">}</text><rect x="562" y="73" width="252" height="300" fill="#E9EEF4" rx="18"/><rect x="560" y="70" width="252" height="300" fill="#FFFFFF" stroke="#41607C" stroke-width="2.2" rx="18"/><path d="M 561 112 L 561 88 Q 561 71 578 71 L 794 71 Q 811 71 811 88 L 811 112 Z" fill="#E8F1FA"/><text x="686.0" y="98" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#16324F" text-anchor="middle" font-weight="700">消息下发</text><line x1="561" y1="112" x2="811" y2="112" stroke="#2E86C8" stroke-width="1.2"/><rect x="578" y="130" width="216" height="50" fill="#E8F1FA" stroke="#2E86C8" stroke-width="1.6" rx="6"/><text x="686" y="163" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="21" fill="#16324F" text-anchor="middle" font-weight="700">未连接</text><rect x="578" y="198" width="216" height="54" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="594" y="232" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#41607C" text-anchor="start" font-weight="600">流水灯</text><rect x="714" y="213" width="60" height="24" fill="#DDE5EF" rx="12"/><circle cx="726" cy="225" r="10" fill="#FFFFFF" stroke="#B9C6D4" stroke-width="1.2"/><text x="686" y="296" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#7A8FA3" text-anchor="middle" font-weight="400">这一页只截取界面的两处</text><text x="686" y="318" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#7A8FA3" text-anchor="middle" font-weight="400">左边那行变量，就是它们的来源</text><line x1="392" y1="170" x2="550" y2="158" stroke="#2E86C8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/><text x="470" y="150" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#2E86C8" text-anchor="middle" font-weight="700">{{statusText}}</text><line x1="392" y1="198" x2="550" y2="225" stroke="#17A2B8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/><text x="470" y="196" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#17A2B8" text-anchor="middle" font-weight="700">{{ledsOn}}</text><text x="40" y="400" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#41607C" text-anchor="start" font-weight="600">改左边的值 → 界面跟着变；但必须用 setData，见 37.3</text></svg><figcaption>图 35-1　{{ }} 里写什么，界面上就显示 data 里的什么</figcaption></figure>
+<p class="kp">注意 <code>{{ }}</code> 里<b>不要写引号</b>。写 <code>{{"statusText"}}</code> 界面就会显示 <code>statusText</code> 这七个字母。</p>
+<div class="tbl-wrap"><div class="tcap">表 35-2　{{ }} 里能写什么</div><table class="ktbl"><thead><tr><th>写法</th><th>效果</th></tr></thead><tbody><tr><td><code>{{statusText}}</code></td><td>直接显示变量</td></tr><tr><td><code>{{ledsOn ? "开" : "关"}}</code></td><td>按条件显示两种文字</td></tr><tr><td><code>{{!canWrite}}</code></td><td>取反，常用于 disabled</td></tr><tr><td><code>class="st-{{phaseClass}}"</code></td><td><b>拼进属性里</b>，用来换样式</td></tr></tbody></table></div>
+<div class="warn"><b>注意</b><span><b>最后一行是很常用的技巧：</b><code>class="st-{{phaseClass}}"</code>，当 <code>phaseClass</code> 是 <code>ok</code> 时，实际类名就是 <code>st-ok</code>。<br><b>这样就能用一个变量切换整块区域的配色</b>，不用写一堆 if。</span></div></section><section class="ksec" id="s2"><h4>35.3 setData：唯一能改界面的方法</h4><p class="kp">变量在 js 里，界面在 wxml 里。<b>把新值送过去，只能用一个方法：<code>setData</code></b>。</p>
+<div class="code-wrap"><div class="ccap">代码 35-2　两种写法，只有一种界面会变</div><pre class="code"><code>// ✗ 错：直接赋值，变量变了，界面不变
+this.data.ledsOn = true
+
+// ✓ 对：setData，变量和界面一起变
+this.setData({ ledsOn: true })
+
+// 一次改多个
+this.setData({
+  ledsOn: true,
+  statusText: &#x27;已发 &quot;2&quot;&#x27;,
+  sendWarn: &#x27;&#x27;
+})</code></pre></div>
+<figure class="kfig svgfig wide"><svg viewBox="0 0 900 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 35-2　同一目的两种写法：直接赋值界面纹丝不动，setData 才动"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#7A8FA3"/></marker><marker id="arS" markerWidth="8" markerHeight="8" refX="1" refY="3.2" orient="auto"><path d="M7,0 L0,3.2 L7,6.4 z" fill="#7A8FA3"/></marker><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#C0392B"/></marker></defs><rect width="900" height="440" fill="#fff"/><text x="20" y="28" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="17" fill="#16324F" text-anchor="start" font-weight="700">同样的目的，两种写法：只有一种能让界面动</text><text x="20" y="50" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#7A8FA3" text-anchor="start" font-weight="400">左边两行代码看起来等价，右边的结果完全不同</text><text x="40" y="98" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#C0392B" text-anchor="start" font-weight="700">✗ 直接赋值</text><rect x="40" y="110" width="300" height="88" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><text x="56" y="142" font-family="Consolas,Menlo,monospace" font-size="13" fill="#16324F" text-anchor="start" font-weight="700">this.data.ledsOn = true</text><text x="56" y="174" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#7A8FA3" text-anchor="start" font-weight="400">// 只改了 js 里那份数据</text><line x1="340" y1="154" x2="466" y2="154" stroke="#7A8FA3" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"/><rect x="470" y="110" width="290" height="88" fill="#FFFFFF" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><text x="488" y="164" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="14" fill="#41607C" text-anchor="start" font-weight="600">流水灯</text><rect x="676" y="142" width="60" height="24" fill="#DDE5EF" rx="12"/><circle cx="688" cy="154" r="10" fill="#FFFFFF" stroke="#B9C6D4" stroke-width="1.2"/><text x="770" y="160" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="17" fill="#C0392B" text-anchor="start" font-weight="700">✗</text><text x="790" y="160" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#C0392B" text-anchor="start" font-weight="600">界面没变</text><text x="40" y="248" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#27AE60" text-anchor="start" font-weight="700">✓ 用 setData</text><rect x="40" y="260" width="300" height="88" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><text x="56" y="292" font-family="Consolas,Menlo,monospace" font-size="13" fill="#16324F" text-anchor="start" font-weight="700">this.setData({ ledsOn: true })</text><text x="56" y="324" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#7A8FA3" text-anchor="start" font-weight="400">// 变量和界面一起改</text><line x1="340" y1="304" x2="466" y2="304" stroke="#7A8FA3" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"/><rect x="470" y="260" width="290" height="88" fill="#FFFFFF" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><text x="488" y="314" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="14" fill="#41607C" text-anchor="start" font-weight="600">流水灯</text><rect x="676" y="292" width="60" height="24" fill="#27AE60" rx="12"/><circle cx="724" cy="304" r="10" fill="#FFFFFF"/><text x="770" y="310" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="17" fill="#27AE60" text-anchor="start" font-weight="700">✓</text><text x="790" y="310" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#27AE60" text-anchor="start" font-weight="600">界面跟着变</text><text x="40" y="420" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#41607C" text-anchor="start" font-weight="600">setData 是跨线程通知：逻辑线程改了之后，还要通知界面线程重画</text></svg><figcaption>图 35-2　同一目的两种写法：直接赋值界面纹丝不动，setData 才动</figcaption></figure>
+<p class="kp"><b>为什么不能直接赋值：</b>小程序把界面和逻辑分在两个线程里，<code>setData</code> 是跨线程的通知。直接赋值只改了逻辑线程那份，<b>界面线程根本不知道</b>。</p>
+<div class="warn"><b>注意</b><span><b>这个错误特别隐蔽：</b>代码不报错、不崩溃，但改了值界面没反应。<br>排查口诀：<b>凡是"应该变但没变"的界面元素，先找它对应的变量是不是漏了 setData。</b></span></div>
+<div class="note"><b>提示</b><span><b>还有一个反向的坑：<code>setData</code> 里只能用 data 里声明过的变量名。</b><br>写 <code>setData({ foo: 1 })</code> 而 data 里没有 foo，<b>不报错，但 wxml 里也读不到。</b>所以加新功能的第一步，永远是<b>先在 data 里加变量</b>。</span></div></section><section class="ksec" id="s3"><h4>35.4 事件绑定：用户动手之后执行哪个方法</h4><p class="kp">wxml 里的控件要"能被点"，得挂一个事件。<b>事件名写在 bind 后面，值是 js 里的方法名。</b></p>
+<div class="tbl-wrap"><div class="tcap">表 35-3　四种常用事件，别用错</div><table class="ktbl"><thead><tr><th>事件</th><th>什么时候触发</th><th>典型用途</th><th>本章哪里用到</th></tr></thead><tbody><tr><td><code>bindtap</code></td><td>点击（按下并抬起）<b>一次</b></td><td>按钮、列表项</td><td>开始搜索、发送、点设备</td></tr><tr><td><code>bindchange</code></td><td><b>值变了</b></td><td>开关、滑块、选择器</td><td><b>流水灯开关</b></td></tr><tr><td><code>bindtouchstart</code></td><td>手指<b>刚按下</b></td><td>按住类操作</td><td><b>蜂鸣器按下</b></td></tr><tr><td><code>bindtouchend</code></td><td>手指<b>抬起</b></td><td>按住类操作的收尾</td><td><b>蜂鸣器弹起</b></td></tr></tbody></table></div>
+<div class="code-wrap"><div class="ccap">代码 35-3　界面挂事件，js 里接住</div><pre class="code"><code>&lt;!-- led.wxml --&gt;
+&lt;switch checked=&quot;{{ledsOn}}&quot; bindchange=&quot;onSwitch&quot; /&gt;
+&lt;view class=&quot;btn btn-primary&quot; bindtap=&quot;toggleScan&quot;&gt;开始搜索&lt;/view&gt;
+
+// ---------- led.js ----------
+onSwitch(e) {
+  const on = e.detail.value     // 开关的新状态：true / false
+  ...
+},
+
+toggleScan() {
+  // 按钮没有值，用不到 e
+}</code></pre></div>
+<figure class="kfig svgfig wide"><svg viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 35-3　从界面上的控件，顺着 wxml 那一行，找到 js 里的方法"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#7A8FA3"/></marker><marker id="arS" markerWidth="8" markerHeight="8" refX="1" refY="3.2" orient="auto"><path d="M7,0 L0,3.2 L7,6.4 z" fill="#7A8FA3"/></marker><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#C0392B"/></marker></defs><rect width="900" height="480" fill="#fff"/><text x="20" y="28" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="17" fill="#16324F" text-anchor="start" font-weight="700">界面上挂的事件，对应 js 里的哪个方法</text><text x="20" y="50" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#7A8FA3" text-anchor="start" font-weight="400">从控件出发，经 wxml 那一行，一路找到执行的代码</text><rect x="42" y="79" width="250" height="356" fill="#E9EEF4" rx="18"/><rect x="40" y="76" width="250" height="356" fill="#FFFFFF" stroke="#41607C" stroke-width="2.2" rx="18"/><path d="M 41 118 L 41 94 Q 41 77 58 77 L 272 77 Q 289 77 289 94 L 289 118 Z" fill="#E8F1FA"/><text x="165.0" y="102" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#16324F" text-anchor="middle" font-weight="700">消息下发</text><line x1="41" y1="118" x2="289" y2="118" stroke="#2E86C8" stroke-width="1.2"/><rect x="58" y="132" width="214" height="44" fill="#E8F1FA" stroke="#2E86C8" stroke-width="1.4" rx="6"/><text x="165" y="160" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="19" fill="#16324F" text-anchor="middle" font-weight="700">未连接</text><rect x="58" y="196" width="214" height="56" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="74" y="230" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#41607C" text-anchor="start" font-weight="600">流水灯</text><rect x="192" y="213" width="60" height="24" fill="#27AE60" rx="12"/><circle cx="240" cy="225" r="10" fill="#FFFFFF"/><rect x="58" y="272" width="214" height="48" fill="#2E86C8" rx="8"/><text x="165" y="302" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="16" fill="#FFFFFF" text-anchor="middle" font-weight="700">开始搜索</text><text x="165" y="368" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#7A8FA3" text-anchor="middle" font-weight="400">两个控件，两种事件</text><text x="165" y="390" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#7A8FA3" text-anchor="middle" font-weight="400">开关用 change，按钮用 tap</text><path d="M 290 224 L 340 224 L 340 170 L 426 170" fill="none" stroke="#17A2B8" stroke-width="1.6" marker-end="url(#ar)"/><text x="383" y="209" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#17A2B8" text-anchor="middle" font-weight="700">bindchange</text><rect x="430" y="100" width="440" height="140" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><text x="446" y="124" font-family="Consolas,Menlo,monospace" font-size="12.2" fill="#7A8FA3" text-anchor="start" font-weight="400">&lt;!-- led.wxml --&gt;</text><text x="446" y="150" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="700">&lt;switch checked="{{ledsOn}}"</text><text x="446" y="172" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#17A2B8" text-anchor="start" font-weight="700">        bindchange="onSwitch" /&gt;</text><line x1="446" y1="186" x2="854" y2="186" stroke="#DCE5EE" stroke-width="1.2" stroke-dasharray="4 3"/><text x="446" y="206" font-family="Consolas,Menlo,monospace" font-size="12.2" fill="#7A8FA3" text-anchor="start" font-weight="400">// led.js</text><text x="446" y="230" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="700">onSwitch(e) { on = e.detail.value }</text><line x1="272" y1="296" x2="426" y2="296" stroke="#2E86C8" stroke-width="1.6" marker-end="url(#ar)"/><text x="350" y="284" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#2E86C8" text-anchor="middle" font-weight="700">bindtap</text><rect x="430" y="280" width="440" height="130" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><text x="446" y="304" font-family="Consolas,Menlo,monospace" font-size="12.2" fill="#7A8FA3" text-anchor="start" font-weight="400">&lt;!-- led.wxml --&gt;</text><text x="446" y="330" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#2E86C8" text-anchor="start" font-weight="700">&lt;view class="btn" bindtap="toggleScan"&gt;</text><line x1="446" y1="344" x2="854" y2="344" stroke="#DCE5EE" stroke-width="1.2" stroke-dasharray="4 3"/><text x="446" y="364" font-family="Consolas,Menlo,monospace" font-size="12.2" fill="#7A8FA3" text-anchor="start" font-weight="400">// led.js</text><text x="446" y="390" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="700">toggleScan() {  // 按钮没有值，用不到 e</text><text x="20" y="460" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#C0392B" text-anchor="start" font-weight="600">事件名写错 → 点了完全没反应；方法名写错 → Console 报“找不到方法”</text></svg><figcaption>图 35-3　从界面上的控件，顺着 wxml 那一行，找到 js 里的方法</figcaption></figure>
+<p class="kp"><b>参数 <code>e</code> 是事件对象，不同事件里的东西不一样：</b></p>
+<div class="tbl-wrap"><div class="tcap">表 35-4　从 e 里取什么</div><table class="ktbl"><thead><tr><th>事件</th><th>取值写法</th><th>说明</th></tr></thead><tbody><tr><td><code>bindchange</code>（开关）</td><td><code>e.detail.value</code></td><td>布尔值 true / false</td></tr><tr><td><code>bindchange</code>（滑块）</td><td><code>e.detail.value</code></td><td>数值</td></tr><tr><td><code>bindinput</code>（输入框）</td><td><code>e.detail.value</code></td><td>输入的字符串</td></tr><tr><td><code>bindtap</code> + 列表</td><td><code>e.currentTarget.dataset.i</code></td><td>取 <code>data-i="3"</code> 里那个值</td></tr></tbody></table></div>
+<div class="warn"><b>注意</b><span><b><code>tap</code> 和 <code>touchstart</code> 的区别，直接决定了蜂鸣器能不能用。</b><br><code>tap</code> 是"点完"才触发一次，<b>拿不到"按住了多久"</b>；<br>而蜂鸣器要的是"按住多久响多久"，所以必须用 <code>touchstart</code> + <code>touchend</code>。<br>用 <code>tap</code> 做蜂鸣器，现象是<b>按下去的瞬间响一下就没声了</b>。</span></div></section><section class="ksec" id="s4"><h4>35.5 五类控件速查</h4><p class="kp">小程序能用的控件很多，<b>做上位机只需要这五个。</b></p>
+<div class="tbl-wrap"><div class="tcap">表 35-5　做上位机够用的五个控件</div><table class="ktbl"><thead><tr><th>控件</th><th>写在哪</th><th>用来干什么</th><th>最常用的属性</th></tr></thead><tbody><tr><td><code>view</code></td><td>wxml</td><td><b>万能容器</b>：盒子、分栏、按钮都能用它</td><td><code>class</code>、<code>bindtap</code></td></tr><tr><td><code>text</code></td><td>wxml</td><td>显示文字</td><td>内部直接写字</td></tr><tr><td><code>button</code></td><td>wxml</td><td>系统按钮<b>（样式难改，上位机少用）</b></td><td><code>bindtap</code></td></tr><tr><td><code>switch</code></td><td>wxml</td><td><b>开关</b>：两态控制</td><td><code>checked</code>、<code>bindchange</code></td></tr><tr><td><code>input</code></td><td>wxml</td><td>输入框</td><td><code>value</code>、<code>bindinput</code></td></tr></tbody></table></div>
+<figure class="kfig svgfig wide"><svg viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 35-4　五个控件长什么样 —— 界面上看到的都是它们"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#7A8FA3"/></marker><marker id="arS" markerWidth="8" markerHeight="8" refX="1" refY="3.2" orient="auto"><path d="M7,0 L0,3.2 L7,6.4 z" fill="#7A8FA3"/></marker><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#C0392B"/></marker></defs><rect width="900" height="280" fill="#fff"/><text x="20" y="28" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="17" fill="#16324F" text-anchor="start" font-weight="700">做上位机够用的五个控件</text><text x="20" y="50" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#7A8FA3" text-anchor="start" font-weight="400">本工程里看到的一切，都是这五个拼出来的</text><rect x="40" y="76" width="151" height="128" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><line x1="54" y1="146" x2="177" y2="146" stroke="#DCE5EE" stroke-width="1.2" stroke-dasharray="4 3"/><rect x="207" y="76" width="151" height="128" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><line x1="221" y1="146" x2="344" y2="146" stroke="#DCE5EE" stroke-width="1.2" stroke-dasharray="4 3"/><rect x="374" y="76" width="151" height="128" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><line x1="388" y1="146" x2="511" y2="146" stroke="#DCE5EE" stroke-width="1.2" stroke-dasharray="4 3"/><rect x="541" y="76" width="151" height="128" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><line x1="555" y1="146" x2="678" y2="146" stroke="#DCE5EE" stroke-width="1.2" stroke-dasharray="4 3"/><rect x="708" y="76" width="151" height="128" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><line x1="722" y1="146" x2="845" y2="146" stroke="#DCE5EE" stroke-width="1.2" stroke-dasharray="4 3"/><rect x="62" y="98" width="108" height="36" fill="#EEF3F8" stroke="#CFDDEA" stroke-width="1.2" rx="4"/><text x="116" y="121" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#7A8FA3" text-anchor="middle" font-weight="400">盒子</text><text x="282" y="122" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="16" fill="#16324F" text-anchor="middle" font-weight="600">文字</text><rect x="412" y="98" width="76" height="36" fill="#F2F3F5" stroke="#D5D9DF" stroke-width="1.2" rx="6"/><text x="450" y="121" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="middle" font-weight="600">按钮</text><rect x="584" y="104" width="60" height="24" fill="#27AE60" rx="12"/><circle cx="632" cy="116" r="10" fill="#FFFFFF"/><rect x="732" y="98" width="106" height="36" fill="#FFFFFF" stroke="#CFDDEA" stroke-width="1.2" rx="4"/><text x="744" y="121" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#7A8FA3" text-anchor="start" font-weight="400">输入…</text><text x="115" y="170" font-family="Consolas,Menlo,monospace" font-size="13.5" fill="#2E86C8" text-anchor="middle" font-weight="700">view</text><text x="115" y="191" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#7A8FA3" text-anchor="middle" font-weight="400">万能容器</text><text x="282" y="170" font-family="Consolas,Menlo,monospace" font-size="13.5" fill="#2E86C8" text-anchor="middle" font-weight="700">text</text><text x="282" y="191" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#7A8FA3" text-anchor="middle" font-weight="400">显示文字</text><text x="449" y="170" font-family="Consolas,Menlo,monospace" font-size="13.5" fill="#2E86C8" text-anchor="middle" font-weight="700">button</text><text x="449" y="191" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#7A8FA3" text-anchor="middle" font-weight="400">系统按钮</text><text x="616" y="170" font-family="Consolas,Menlo,monospace" font-size="13.5" fill="#2E86C8" text-anchor="middle" font-weight="700">switch</text><text x="616" y="191" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#7A8FA3" text-anchor="middle" font-weight="400">开关 · 两态</text><text x="783" y="170" font-family="Consolas,Menlo,monospace" font-size="13.5" fill="#2E86C8" text-anchor="middle" font-weight="700">input</text><text x="783" y="191" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#7A8FA3" text-anchor="middle" font-weight="400">输入框</text><text x="40" y="240" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#41607C" text-anchor="start" font-weight="600">本工程的“按钮”全用 view 写 —— 系统 button 自带边框圆角，很难改成自己想要的样子</text></svg><figcaption>图 35-4　五个控件长什么样 —— 界面上看到的都是它们</figcaption></figure>
+<div class="note"><b>提示</b><span><b>为什么上位机的"按钮"都用 <code>view</code> 写，不用 <code>button</code>：</b><br>系统 <code>button</code> 自带边框、圆角、默认灰底，改起来很费劲；而 <code>view</code> 挂上 <code>bindtap</code> 就能点，<b>样式完全由自己控制</b>。<br>本工程里的"开始搜索""发送""按住不放"全是 <code>view</code> 加 class 做出来的。</span></div></section><section class="ksec" id="s5"><h4>35.6 一条指令是怎么从手指到单片机的</h4><p class="kp">把这一页的知识串起来，就是一条完整的路。<b>后面三页改功能，改的都是这条路上的某一环。</b></p>
+<div class="tbl-wrap"><div class="tcap">表 35-6　从手指到灯的六步</div><table class="ktbl"><thead><tr><th>步</th><th>在哪</th><th>发生什么</th><th>出问题会怎样</th></tr></thead><tbody><tr><td>①</td><td><code>wxml</code></td><td>控件被操作，触发 <code>bindxxx</code></td><td>事件名写错 → <b>点了完全没反应</b></td></tr><tr><td>②</td><td><code>js</code></td><td>对应方法被调用，<b>先 setData</b> 改界面</td><td>忘了 setData → 界面不变但数据发了</td></tr><tr><td>③</td><td><code>js</code></td><td>从 <code>CMD</code> 常量里取指令字符</td><td>常量写错 → 发出去的字符不对</td></tr><tr><td>④</td><td><code>ble.js</code></td><td><code>write</code> 把字符转成 ArrayBuffer 写入</td><td>写类型不对 → 报 10007</td></tr><tr><td>⑤</td><td>模块</td><td>空口传到单片机串口</td><td>没连上 / T·R 接反</td></tr><tr><td>⑥</td><td><code>main.c</code></td><td><code>switch</code> 匹配到 <code>case</code></td><td><b>没有对应 case → 什么都不发生</b></td></tr></tbody></table></div>
+<figure class="kfig svgfig wide"><svg viewBox="0 0 900 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 35-5　从手指到灯的六步：上面标了哪几格是你真要动的"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#7A8FA3"/></marker><marker id="arS" markerWidth="8" markerHeight="8" refX="1" refY="3.2" orient="auto"><path d="M7,0 L0,3.2 L7,6.4 z" fill="#7A8FA3"/></marker><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#C0392B"/></marker></defs><rect width="900" height="360" fill="#fff"/><text x="20" y="28" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="17" fill="#16324F" text-anchor="start" font-weight="700">一条指令的六步：每一格都是你可以下手改的地方</text><text x="20" y="50" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#7A8FA3" text-anchor="start" font-weight="400">出问题时，按这六格从右往左倒推，看是哪一环断了</text><rect x="40" y="86" width="120" height="160" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><rect x="40" y="86" width="120" height="4" fill="#2E86C8" rx="2"/><text x="100" y="118" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="16" fill="#2E86C8" text-anchor="middle" font-weight="700">①</text><text x="100" y="145" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#2E86C8" text-anchor="middle" font-weight="700">wxml</text><text x="100" y="175" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#16324F" text-anchor="middle" font-weight="600">控件被点</text><text x="100" y="198" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#41607C" text-anchor="middle" font-weight="400">触发 bindxxx</text><text x="100" y="224" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.6" fill="#2E86C8" text-anchor="middle" font-weight="600">常改</text><line x1="164" y1="166" x2="176" y2="166" stroke="#7A8FA3" stroke-width="1.4" marker-end="url(#ar)"/><rect x="180" y="86" width="120" height="160" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><rect x="180" y="86" width="120" height="4" fill="#2E86C8" rx="2"/><text x="240" y="118" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="16" fill="#2E86C8" text-anchor="middle" font-weight="700">②</text><text x="240" y="145" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#2E86C8" text-anchor="middle" font-weight="700">js</text><text x="240" y="175" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#16324F" text-anchor="middle" font-weight="600">方法被调</text><text x="240" y="198" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#41607C" text-anchor="middle" font-weight="400">先 setData</text><text x="240" y="224" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.6" fill="#2E86C8" text-anchor="middle" font-weight="600">常改</text><line x1="304" y1="166" x2="316" y2="166" stroke="#7A8FA3" stroke-width="1.4" marker-end="url(#ar)"/><rect x="320" y="86" width="120" height="160" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><rect x="320" y="86" width="120" height="4" fill="#17A2B8" rx="2"/><text x="380" y="118" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="16" fill="#17A2B8" text-anchor="middle" font-weight="700">③</text><text x="380" y="145" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#17A2B8" text-anchor="middle" font-weight="700">CMD 常量</text><text x="380" y="175" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#16324F" text-anchor="middle" font-weight="600">取出字符</text><text x="380" y="198" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#41607C" text-anchor="middle" font-weight="400">如 '2'</text><text x="380" y="224" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.6" fill="#17A2B8" text-anchor="middle" font-weight="600">常改</text><line x1="444" y1="166" x2="456" y2="166" stroke="#7A8FA3" stroke-width="1.4" marker-end="url(#ar)"/><rect x="460" y="86" width="120" height="160" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><rect x="460" y="86" width="120" height="4" fill="#17A2B8" rx="2"/><text x="520" y="118" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="16" fill="#17A2B8" text-anchor="middle" font-weight="700">④</text><text x="520" y="145" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#17A2B8" text-anchor="middle" font-weight="700">ble.js</text><text x="520" y="175" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#16324F" text-anchor="middle" font-weight="600">转成字节</text><text x="520" y="198" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#41607C" text-anchor="middle" font-weight="400">write 写入</text><text x="520" y="224" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.6" fill="#7A8FA3" text-anchor="middle" font-weight="600">基本不动</text><line x1="584" y1="166" x2="596" y2="166" stroke="#7A8FA3" stroke-width="1.4" marker-end="url(#ar)"/><rect x="600" y="86" width="120" height="160" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><rect x="600" y="86" width="120" height="4" fill="#E8890C" rx="2"/><text x="660" y="118" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="16" fill="#E8890C" text-anchor="middle" font-weight="700">⑤</text><text x="660" y="145" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#E8890C" text-anchor="middle" font-weight="700">模块</text><text x="660" y="175" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#16324F" text-anchor="middle" font-weight="600">空口传输</text><text x="660" y="198" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#41607C" text-anchor="middle" font-weight="400">到串口</text><text x="660" y="224" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.6" fill="#7A8FA3" text-anchor="middle" font-weight="600">基本不动</text><line x1="724" y1="166" x2="736" y2="166" stroke="#7A8FA3" stroke-width="1.4" marker-end="url(#ar)"/><rect x="740" y="86" width="120" height="160" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.6" rx="8"/><rect x="740" y="86" width="120" height="4" fill="#C0392B" rx="2"/><text x="800" y="118" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="16" fill="#C0392B" text-anchor="middle" font-weight="700">⑥</text><text x="800" y="145" font-family="Consolas,Menlo,monospace" font-size="12.7" fill="#C0392B" text-anchor="middle" font-weight="700">main.c</text><text x="800" y="175" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#16324F" text-anchor="middle" font-weight="600">switch</text><text x="800" y="198" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#41607C" text-anchor="middle" font-weight="400">匹配 case</text><text x="800" y="224" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.6" fill="#C0392B" text-anchor="middle" font-weight="600">常改</text><text x="40" y="288" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#C0392B" text-anchor="start" font-weight="600">最常漏的是第 ⑥ 步：小程序日志显示“发送成功”，板子却一动不动。</text><text x="40" y="312" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#41607C" text-anchor="start" font-weight="400">原因：下位机的 switch 里没有对应那个字符的 case，字符被直接丢掉了。</text></svg><figcaption>图 35-5　从手指到灯的六步：上面标了哪几格是你真要动的</figcaption></figure>
+<p class="kp"><b>记住第 ⑥ 步：</b>很多人改完小程序发现"没反应"，其实是下位机根本没有对应那个字符的分支。<b>小程序只管发，发什么由你定；但对方得认识这个字符才行。</b></p></section>
+    </section>
+
+    <section class="part" id="part3">
+      <h4 class="part-t"><span>三</span>任务单与实操</h4>
+
+      <div class="sub-h">接线要点</div>
+      <ul class="wire"><li><b>本页不改硬件</b>：仍然用上一页已经配好的模块与接线</li><li>要求：上一页的灯控已经能正常开关，蜂鸣器能按住响、松手停</li><li>本页所有改动都在<b>电脑上的工程文件</b>里，不动板子</li></ul>
+
+      <div class="sub-h">操作步骤</div>
+      <div class="steps"><div class="step"><div class="step-n">1</div><div class="step-b"><b>打开工程，认清四个文件</b><p>在微信开发者工具左侧目录树展开 <code>pages/led</code>，逐个点开 <code>.wxml</code>、<code>.wxss</code>、<code>.js</code>，对照表 35-1 说出各自管什么。 <b>判据：</b><b>能指着屏幕说出</b>："这段是骨架""这段是皮肤""这段是大脑"。 <b>不对就查：</b>分不清就说明还没建立起三个文件的概念，后面加按钮一定会乱。</p></div></div><div class="step"><div class="step-n">2</div><div class="step-b"><b>在界面上找到一个控件</b><p>在预览里找到"流水灯开关"，回 wxml 搜索 <code>switch</code>，找到它那一行。 <b>判据：</b><b>能对应上</b>：界面上的开关 ↔ wxml 的一行代码。 <b>不对就查：</b>找不到就在 wxss 里搜 <code>switch-row</code>，靠样式类名反查。</p></div></div><div class="step"><div class="step-n">3</div><div class="step-b"><b>顺着事件找到方法</b><p>看到 <code>bindchange="onSwitch"</code> 后，去 js 里搜 <code>onSwitch</code>，读一遍它做了什么。 <b>判据：</b><b>能说出</b>：先 setData 改开关，再按状态取 CMD 常量发送。 <b>不对就查：</b>看不懂 setData 那一行，回 35.3。</p></div></div><div class="step"><div class="step-n">4</div><div class="step-b"><b>验证 setData 的必要性（关键实验）</b><p>把 <code>this.setData({ ledsOn: on })</code> 临时改成 <code>this.data.ledsOn = on</code>，编译后拨开关。 <b>判据：</b><b>看到的现象</b>：日志里指令照发、灯照亮，<b>但界面上的开关不动了</b>。 <b>不对就查：</b>这就是直接赋值的后果 —— 让这个问题亲眼见一次，比背十遍管用。<b>验证完记得改回来。</b>。</p></div></div><div class="step"><div class="step-n">5</div><div class="step-b"><b>改一处文字，看三个文件的边界</b><p>把 wxml 里"控制 P1 口八位流水灯"改成"我改过了"，再把 wxss 里 <code>.card-title</code> 的 <code>font-size</code> 改大一点。 <b>判据：</b><b>两处都立刻生效</b>，且互不影响。 <b>不对就查：</b>如果想改颜色却改了 wxml，会发现无从下手 —— 颜色只认 wxss。</p></div></div></div>
+    </section>
+
+    <section class="part" id="part4">
+      <h4 class="part-t"><span>四</span>验收标准</h4>
+      <table class="atbl">
+        <thead><tr><th>验收项</th><th>标准 / 现象</th><th>达标</th></tr></thead>
+        <tbody><tr><td>能说出三个文件分工</td><td>指着目录说出 wxml=骨架、wxss=皮肤、js=大脑</td><td class="ck">□</td></tr><tr><td>能解释 {{ }}</td><td>说出它是数据绑定，显示的是 data 里的同名变量</td><td class="ck">□</td></tr><tr><td>能解释 setData</td><td><b>说出为什么直接赋值界面不变</b>（两个线程，要通知）</td><td class="ck">□</td></tr><tr><td>能区分四种事件</td><td>说出 tap 与 touchstart 的差别，并解释蜂鸣器为什么用后者</td><td class="ck">□</td></tr><tr><td>能顺着事件找方法</td><td>从界面控件 → wxml 那一行 → js 里的方法，一路指出来</td><td class="ck">□</td></tr><tr><td>做过 setData 对照实验</td><td><b>亲眼见过直接赋值时界面不动</b></td><td class="ck">□</td></tr><tr><td>能找到指令表的常量</td><td>指出 <code>CMD</code> 对象在 js 文件的哪几行</td><td class="ck">□</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="part" id="part5">
+      <h4 class="part-t"><span>五</span>本节小结与延伸</h4>
+      <div class="sum-box">
+        <span class="blk-lbl">【小结】</span><p>这一页解决的问题是：<b>从"照着抄"变成"知道改哪里"。</b><br>四件事记住就够了：<br><b>① 一个页面三个文件。</b>wxml 管骨架、wxss 管皮肤、js 管大脑。<b>改外观找 wxss，改行为找 js。</b><br><b>② {{ }} 是数据绑定。</b>界面显示的是 data 里的变量，不是 js 里随口写的值。<br><b>③ setData 是唯一能改界面的方法。</b>直接赋值不报错，但界面不动 —— 这是最隐蔽的一类错误。<br><b>④ 事件分四种，tap 和 touchstart 不能混用。</b>一次点击用 tap，按住类操作用 touchstart + touchend。</p>
+      </div>
+      <div class="hw-box">
+        <span class="blk-lbl">【拓展作业】</span><p>① <b>做一次"删掉 setData"的对照</b>：把 <code>onSwitch</code> 里的 setData 注释掉，观察"界面不动、指令照发"的现象，截图记录。<br>② <b>给页面加一行状态文字</b>：在 data 里加 <code>lastCmd: </code>，在每次 <code>send()</code> 成功后 <code>setData({ lastCmd: cmd })</code>，再在 wxml 里显示出来。要求<b>不用 setData 就不生效</b>，自己验证一次。<br>③ 思考：<b>如果把 <code>bindchange</code> 改成 <code>bindtap</code> 绑在开关上会怎样？</b>为什么开关必须用 change？（提示：想想 tap 能拿到"新状态"吗。）</p>
+      </div>
+    </section>
+
+    
+
+    <section class="part" id="part6">
+      <h4 class="part-t"><span>六</span>学习笔记</h4>
+      <div class="lines"><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+
+  </div>
+
+  <footer class="sf">
+    <span>链路接入与协议栈　·　活页 35 / 41</span>
+    <span>《移动互联通讯协议开发》活页式教材</span>
+  </footer>
+</article>
+
+<div class="pgnav-b"><a href="index.html">↑ 返回目录</a><a href="index.html">《移动互联通讯协议开发》活页式教材</a></div>
+<button class="side-btn" id="sideBtn" title="目录" aria-label="打开本页目录">☰</button>
+<script>
+(function(){
+  var bar = document.querySelector('.side');
+  var btn = document.getElementById('sideBtn');
+  if (!bar) return;
+  if (btn) btn.addEventListener('click', function(){
+    document.body.classList.toggle('nav-open');
+  });
+  var links = [].slice.call(bar.querySelectorAll('a[href^="#"]'));
+  var items = links.map(function(a){
+    return { el: a, t: document.getElementById(a.getAttribute('href').slice(1)) };
+  }).filter(function(o){ return o.t; });
+  function mark(){
+    var cur = null;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].t.getBoundingClientRect().top <= 130) cur = items[i];
+      else break;
+    }
+    links.forEach(function(a){ a.classList.remove('act'); });
+    if (cur) cur.el.classList.add('act');
+  }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+})();
+</script>
+</body>
+</html>

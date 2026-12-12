@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>37 做成小车遥控盘 · 移动互联通讯协议开发</title>
+<style>
+:root{
+  --ink:#16324F; --ink2:#41607C; --ink3:#7A8FA3; --line:#DCE5EE; --line2:#EEF3F8;
+  --bg:#F6F9FC; --white:#fff; --accent:#2E86C8;
+  --sans:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  line-height:1.85;-webkit-font-smoothing:antialiased;font-size:15.8px}
+
+/* ============ 封面 ============ */
+.cover{position:relative;overflow:hidden;background:var(--white);
+  min-height:90vh;display:flex;flex-direction:column;justify-content:center;
+  padding:7vw 8vw;border-bottom:1px solid var(--line)}
+.cbars{position:absolute;top:0;left:0;right:0;height:9px;display:flex}
+.cbars i{flex:1}
+.cinstall{font-size:13px;letter-spacing:.22em;color:var(--ink3);margin-bottom:26px}
+.cover h1{margin:0 0 12px;font-size:clamp(30px,4.6vw,54px);line-height:1.22;letter-spacing:.01em}
+.cover .h2{font-size:clamp(15px,1.9vw,21px);font-weight:400;color:var(--ink2);margin:0 0 10px}
+.cover .rule{width:84px;height:5px;background:var(--accent);border-radius:3px;margin:26px 0 24px}
+.cmeta{display:flex;flex-wrap:wrap;gap:10px 30px;font-size:14.5px;color:var(--ink2);margin-bottom:30px}
+.cmeta b{color:var(--ink);font-weight:600}
+.cdesc{max-width:680px;font-size:15px;color:var(--ink2);line-height:1.9}
+.cdeco{position:absolute;right:-70px;bottom:-80px;display:flex;gap:20px;opacity:.55}
+.cdeco i{display:block;border-radius:50%}
+.cdeco i:nth-child(1){width:200px;height:200px;background:#E8F3FB}
+.cdeco i:nth-child(2){width:120px;height:120px;background:#E4F5F6;align-self:flex-end}
+.cdeco i:nth-child(3){width:76px;height:76px;background:#FEF3E2;align-self:flex-start}
+
+/* ============ 前言 ============ */
+.preface{padding:64px 8vw;background:var(--white);border-bottom:1px solid var(--line)}
+.preface h2{font-size:25px;margin:0 0 22px}
+.preface p{margin:0 0 14px;font-size:15px;color:var(--ink2);line-height:1.95;text-align:justify}
+.preface p:last-child{margin-bottom:0}
+
+/* ============ 使用说明 ============ */
+.guide{padding:60px 8vw;background:var(--bg)}
+.guide h2{font-size:25px;margin:0 0 8px}
+.guide>.lead{color:var(--ink2);font-size:15px;margin:0 0 30px;max-width:820px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:16px}
+.gcard{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.gcard h4{margin:0 0 9px;font-size:15.5px;display:flex;align-items:center;gap:9px}
+.gcard h4 em{width:23px;height:23px;border-radius:7px;display:inline-flex;align-items:center;
+  justify-content:center;font-size:12px;font-style:normal;color:#fff;font-weight:600}
+.gcard p{margin:0;font-size:13.8px;color:var(--ink2);line-height:1.75}
+
+/* ============ 目录 ============ */
+.toc{padding:60px 8vw 44px;background:var(--white);border-top:1px solid var(--line)}
+.toc h2{font-size:25px;margin:0 0 6px}
+.toc>.lead{color:var(--ink2);font-size:14.5px;margin:0 0 28px}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.nmod{background:var(--white);border:1px solid var(--line);border-left:4px solid var(--c);
+  border-radius:12px;padding:20px 22px 14px}
+.nhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ntag{font-size:12.5px;font-weight:600;color:var(--c);background:var(--tint);padding:2px 9px;border-radius:5px}
+.nhrs{font-size:12px;color:var(--ink3)}
+.nmod h4{margin:4px 0;font-size:16.5px}
+.ndesc{margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.nlist{list-style:none;margin:0;padding:0;border-top:1px dashed var(--line)}
+.nlist li{border-bottom:1px dashed var(--line)}
+.nlist a{display:flex;gap:10px;padding:8px 2px;text-decoration:none;color:var(--ink);line-height:1.55}
+.nlist a:hover{color:var(--c)}
+.nlist .n{color:var(--c);font-family:var(--mono);font-size:12px;flex:0 0 auto;padding-top:3px}
+.nlist .t{font-size:13.5px}
+
+/* ============ 活页主体 ============ */
+.sheets{padding:26px 5vw 80px}
+.sheets-h{font-size:25px;margin:24px 0 4px 2.4vw}
+.sheets-s{color:var(--ink2);font-size:14px;margin:0 0 26px 2.4vw}
+
+.sheet{max-width:1000px;margin:0 auto 40px;background:var(--white);
+  border:1px solid var(--line);border-radius:16px;overflow:hidden}
+
+/* 页眉 */
+.sh{padding:24px 34px 20px;background:var(--tint);border-bottom:3px solid var(--c)}
+.sh-top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:10px}
+.sh-no{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--c);
+  background:rgba(255,255,255,.8);padding:3px 11px;border-radius:6px}
+.sh-meta{font-size:12.5px;color:var(--c);opacity:.9}
+.sh h3{margin:0 0 7px;font-size:clamp(20px,2.3vw,27px);line-height:1.32;color:var(--ink)}
+.sh-sub{margin:0;font-size:14px;color:var(--ink2)}
+
+/* 段落容器 */
+.sb{padding:8px 34px 4px}
+.part{padding:22px 0;border-bottom:1px solid var(--line2)}
+.part:last-child{border-bottom:none}
+.part-t{display:flex;align-items:center;gap:11px;margin:0 0 18px;font-size:17.5px;color:var(--ink)}
+.part-t span{width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;flex:0 0 auto}
+
+/* 任务描述 */
+.task-box{background:#F4F8FC;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+  padding:16px 20px;margin-bottom:18px}
+.task-box .task-lbl{display:block;font-size:14px;color:var(--accent);font-weight:700;margin-bottom:6px}
+.task-box b{color:var(--ink);font-weight:700}   /* 正文加粗：行内、深色，与全书一致 */
+.task-box p{margin:0;font-size:14.8px;color:var(--ink);line-height:1.9;text-align:justify}
+
+/* 学习目标 */
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.gcol{background:#FBFCFE;border:1px solid var(--line);border-radius:10px;padding:14px 18px;
+  border-top:3px solid var(--line)}
+.gcol h5{margin:0 0 9px;font-size:14px;color:var(--ink);padding-bottom:7px;border-bottom:1px dashed var(--line)}
+.gcol ul{margin:0;padding-left:18px}
+.gcol li{font-size:13.6px;color:var(--ink2);line-height:1.75;margin-bottom:5px}
+/* 三类目标：知识=蓝、技能=橙、素养=绿 */
+.gcol.g-know{background:#F4F9FD;border-color:#C6DDF0;border-top-color:#2E86C8}
+.gcol.g-know h5{color:#20699C;border-bottom-color:#C6DDF0}
+.gcol.g-know li{color:#2B5573}
+.gcol.g-skill{background:#FEF8F1;border-color:#F3DCC0;border-top-color:#E8890C}
+.gcol.g-skill h5{color:#B96C08;border-bottom-color:#F3DCC0}
+.gcol.g-skill li{color:#76501F}
+.gcol.g-quality{background:#F3FBF6;border-color:#C3E5D0;border-top-color:#27AE60}
+.gcol.g-quality h5{color:#1D7F48;border-bottom-color:#C3E5D0}
+.gcol.g-quality li{color:#2C5D42}
+
+/* 知识小节 */
+.ksec{margin-bottom:22px}
+.ksec:last-child{margin-bottom:0}
+.ksec h4{margin:0 0 12px;font-size:16px;color:var(--ink);padding-left:11px;
+  border-left:3px solid var(--accent);line-height:1.4}
+.kp{margin:0 0 12px;font-size:15.6px;line-height:1.95;color:var(--ink);text-align:justify}
+.kp b,.klist b{color:#0E5A8A;font-weight:600}
+.klead{margin:0 0 12px;font-size:15.8px;line-height:1.9;color:var(--ink);
+  background:#F7FAFD;padding:12px 16px;border-radius:8px}
+.klist{margin:0 0 14px;padding-left:22px}
+.klist li{font-size:14.6px;line-height:1.9;color:var(--ink);margin-bottom:7px}
+.klist.num{list-style:none;padding-left:0}
+.klist.num li{background:#FBFCFE;border:1px solid var(--line2);border-radius:8px;
+  padding:9px 14px;margin-bottom:7px}
+
+/* 表格 */
+.tbl-wrap{margin:16px 0 18px;overflow-x:auto}
+.tcap{font-size:13.8px;color:var(--ink2);text-align:center;margin-bottom:7px;font-weight:600}
+.ktbl{width:100%;border-collapse:collapse;font-size:13.6px;background:var(--white)}
+.ktbl th{background:#EDF3F9;color:var(--ink);font-weight:600;text-align:left;
+  padding:9px 12px;border:1px solid var(--line)}
+.ktbl td{padding:9px 12px;border:1px solid var(--line);color:var(--ink2);
+  line-height:1.7;vertical-align:top}
+.ktbl tbody tr:nth-child(even){background:#FBFCFE}
+
+/* 代码 */
+.code-wrap{margin:16px 0 18px}
+.ccap{font-size:13.8px;color:var(--ink2);margin-bottom:7px;font-weight:600}
+.code{background:#F7FAFD;border:1px solid var(--line);border-left:3px solid #5C589E;
+  border-radius:0 8px 8px 0;padding:15px 18px;overflow-x:auto;margin:0}
+.code code{font-family:var(--mono);font-size:13.8px;line-height:1.72;color:#1B3B5C;
+  white-space:pre;display:block}
+
+/* 公式 */
+.xlink{color:var(--accent);text-decoration:none;border-bottom:1px dashed currentColor;
+  padding-bottom:1px;font-weight:600}
+.xlink:hover{color:var(--c);border-bottom-style:solid}
+.lnkbox{background:#F4F8FC;border-left:3px solid var(--c);border-radius:6px;
+  padding:11px 16px;margin:14px 0;font-size:14.6px;color:var(--ink2);line-height:1.75}
+.lnkbox b{color:var(--ink)}
+
+.formula{background:#F0EBF9;border-radius:8px;padding:13px 18px;margin:14px 0;
+  font-family:var(--mono);font-size:14px;color:#4A3D7A;text-align:center;line-height:1.8}
+
+/* 提示框 */
+.note,.warn,.proto-box{margin:14px 0;padding:13px 18px;border-radius:8px;font-size:14.2px;line-height:1.8}
+.note{background:#EAF6EE;border-left:3px solid #27AE60}
+.note b{color:#1B7A45;margin-right:8px}
+.warn{background:#FEF3E2;border-left:3px solid #E8890C}
+.warn b{color:#A85E00;margin-right:8px}
+.proto-box{background:#F0EBF9;border-left:3px solid #8E6FC4}
+.proto-box b{color:#5F4B94;margin-right:8px}
+.note span,.warn span,.proto-box span{color:var(--ink2)}
+
+/* 图片 */
+.kfig{margin:0;background:#F8FBFD;border:1px solid var(--line);border-radius:9px;
+  padding:10px;text-align:center}
+.kfig img{max-width:100%;max-height:250px;object-fit:contain;display:block;margin:0 auto}
+.kfig figcaption{font-size:13.2px;color:var(--ink3);margin-top:8px}
+.kfig.wide img{max-height:none;width:100%}
+.kfig[style] img{max-height:none;width:100%}
+/* 设了 max-width 的图（窄图）：整块水平居中，两侧留白对称 */
+.kfig[style]{margin-left:auto;margin-right:auto}
+.mono{font-family:var(--mono);font-size:.93em;color:var(--accent);
+  background:#F2F7FC;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.kfig.wide{background:#fff}
+.svgfig{background:#fff;padding:14px 12px 10px}
+.svgfig svg{width:100%;height:auto;display:block;margin:0 auto;max-width:660px}
+.svgfig.wide svg{max-width:100%}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;
+  margin:16px 0 4px}
+
+/* 接线与步骤 */
+.sub-h{font-size:14.5px;color:var(--ink);font-weight:600;margin:16px 0 10px;
+  padding-bottom:7px;border-bottom:1px dashed var(--line)}
+.wire{margin:0 0 6px;padding-left:20px;list-style:none}
+.wire li{font-size:14.4px;line-height:1.85;color:var(--ink2);margin-bottom:7px;position:relative;padding-left:16px}
+.wire li::before{content:"▪";position:absolute;left:0;color:var(--accent)}
+
+.steps{display:grid;gap:10px;margin-top:4px}
+.step{display:flex;gap:14px;background:#FBFCFE;border:1px solid var(--line2);
+  border-radius:10px;padding:13px 17px}
+.step-n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.step-b > b{display:block;font-size:14.4px;color:var(--ink);margin-bottom:4px}
+.step-b p{margin:0;font-size:14.6px;color:var(--ink2);line-height:1.8}
+
+/* 验收表 */
+.atbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.atbl th{background:#EDF3F9;color:var(--ink);font-weight:600;padding:9px 12px;
+  border:1px solid var(--line);text-align:left}
+.atbl td{padding:10px 12px;border:1px solid var(--line);color:var(--ink2);line-height:1.7}
+.atbl th:nth-child(3),.atbl td:nth-child(3){width:66px;text-align:center}
+.atbl td.ck{color:var(--ink3);font-size:16px}
+
+/* 小结 */
+.sum-box,.hw-box{margin:0 0 13px;padding:15px 19px;border-radius:9px}
+.sum-box{background:#F4F8FC;border-left:3px solid var(--accent)}
+.hw-box{background:#FBF7EF;border-left:3px solid #CBA135}
+.sum-box .blk-lbl,.hw-box .blk-lbl{display:block;font-size:14px;margin-bottom:6px}
+.sum-box .blk-lbl{color:var(--accent);font-weight:700}
+.hw-box .blk-lbl{color:#9A7818;font-weight:700}
+.sum-box b,.hw-box b{color:var(--ink);font-weight:700}   /* 正文加粗：行内，不换行 */
+.sum-box p,.hw-box p{margin:0;font-size:14.4px;color:var(--ink);line-height:1.9;text-align:justify}
+
+/* 笔记 */
+.lines i{display:block;border-bottom:1px dashed var(--line);height:30px}
+
+/* 页脚 */
+.sf{display:flex;justify-content:space-between;gap:12px;padding:13px 34px;
+  border-top:1px solid var(--line);font-size:12px;color:var(--ink3);background:#FCFDFE}
+
+/* ============ 打印 ============ */
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .cover{min-height:auto;page-break-after:always;padding:40mm 18mm}
+  .preface,.guide,.toc{page-break-after:always}
+  /* 每份 HTML 只有一个 .sheet，不需要强制分页；
+     否则 </article> 之后的导航条会被挤到新页，产生空白页 */
+  .sheet{page-break-after:auto;border:none;border-radius:0;margin:0;max-width:none}
+  .pgnav-b,.side-btn,.side{display:none}
+  .code code{font-size:9pt}
+  .kfig img{max-height:150px}
+  /* 图和图注必须在一起：否则会出现"图在上页底、图注在下页顶" */
+  .kfig,.kfig.wide{page-break-inside:avoid;break-inside:avoid}
+  .sh{padding:14px 0 10px;background:#fff;border-bottom:2px solid #333}
+  .sb{padding:4px 0}
+  /* 页脚信息（模块名 + 活页 35/41）在页首标题区已有，打印时去掉，
+     否则它会单独占一页 */
+  .sf{display:none}
+  /* 学习笔记区整体不拆页：标题和横线必须在一起 */
+  .part{page-break-inside:avoid;break-inside:avoid}
+  .lines i{height:26px}
+}
+
+/* ============ 响应式 ============ */
+@media (max-width:860px){
+  body{font-size:14.5px}
+  .cover{padding:14vw 7vw}
+  .preface,.guide,.toc{padding:44px 7vw}
+  .sheets{padding:20px 4vw 60px}
+  .sh{padding:18px 20px 15px}
+  .sh-top{flex-direction:column;align-items:flex-start;gap:6px}
+  .sb{padding:6px 20px 2px}
+  .sf{padding:11px 20px;flex-direction:column;gap:3px}
+  .goals,.figrow{grid-template-columns:1fr}
+  .ktbl{font-size:12.8px}
+  .ktbl th,.ktbl td{padding:7px 9px}
+}
+</style>
+<style>
+.pgnav{max-width:1000px;margin:20px auto 0;padding:14px 20px;display:flex;
+  align-items:center;justify-content:space-between;gap:10px;
+  font-size:13.5px;border-bottom:1px solid var(--line)}
+.pgnav a{color:var(--ink2);text-decoration:none;padding:6px 12px;
+  border:1px solid var(--line);border-radius:7px;background:#fff;white-space:nowrap}
+.pgnav a:hover{border-color:var(--accent);color:var(--accent)}
+.pgnav .mid{color:var(--ink3);font-size:12.5px}
+.pgnav .off{color:#C3D0DB;border-style:dashed;pointer-events:none}
+.pgnav-b{max-width:1000px;margin:0 auto;padding:10px 20px 40px;
+  display:flex;justify-content:space-between;font-size:13.5px}
+.pgnav-b a{color:var(--ink3);text-decoration:none}
+.part,.ksec{scroll-margin-top:16px}
+
+/* ---------- 左侧导航栏 ---------- */
+.side{position:fixed;left:0;top:0;bottom:0;width:268px;overflow-y:auto;
+  background:#fff;border-right:1px solid var(--line);padding:16px 0 48px;
+  z-index:60;display:none;scrollbar-width:thin}
+body.nav-open .side{display:block}
+body.nav-open{padding-left:268px}
+.side-home{display:flex;align-items:center;gap:7px;margin:0 14px 14px;
+  padding:9px 12px;border:1px solid var(--line);border-radius:8px;
+  font-size:13.5px;color:var(--ink2);text-decoration:none;background:#FCFDFE}
+.side-home:hover{border-color:var(--accent);color:var(--accent);background:#F7FBFE}
+.side-home i{font-style:normal;font-size:15px;line-height:1}
+.side-t{margin:0 14px 8px;font-size:11.5px;letter-spacing:.14em;
+  color:var(--ink3);font-weight:600}
+.side nav{padding:0 8px}
+.side .sp{display:flex;align-items:center;gap:8px;margin:2px 0;
+  padding:7px 9px;border-radius:7px;font-size:13.2px;color:var(--ink);
+  text-decoration:none;font-weight:600;line-height:1.5}
+.side .sp:hover{background:#F2F8FD;color:var(--accent)}
+.side .sp b{flex:0 0 19px;height:19px;border-radius:5px;background:var(--tint);
+  color:var(--c);font-size:11.5px;font-weight:700;display:flex;
+  align-items:center;justify-content:center}
+.side .ss{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;margin:1px 0 1px 16px;padding:4px 8px 4px 11px;
+  border-left:1px solid var(--line);font-size:12px;color:var(--ink3);
+  text-decoration:none;line-height:1.45}
+.side .ss:hover{color:var(--accent);border-left-color:var(--accent)}
+.side .sp.act,.side .ss.act{background:#EAF4FD;color:var(--accent);
+  border-left-color:var(--accent)}
+.side .sf{margin:16px 14px 0;padding-top:12px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--ink3);line-height:1.7}
+.side-btn{display:flex;position:fixed;left:12px;bottom:16px;z-index:70;
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:#fff;box-shadow:0 2px 10px rgba(22,50,79,.14);font-size:17px;
+  color:var(--ink2);cursor:pointer;align-items:center;justify-content:center}
+@media (min-width:1280px){
+  .side{display:block}
+  body{padding-left:268px}
+  .side-btn{display:none}
+}
+@media print{
+  .pgnav,.pgnav-b,.side,.side-btn{display:none}
+  .sheet{page-break-after:auto;border:none;border-radius:0;margin:0;max-width:none}
+  body{background:#fff;padding:0}
+  .ksec,.part{page-break-inside:auto}
+}
+</style>
+</head>
+<body>
+<aside class="side" style="--c:#8E6FC4;--tint:#F0EBF9"><a class="side-home" href="index.html"><i>←</i>返回目录</a><div class="side-t">活页 37　本页导航</div><nav><a class="sp" href="#part1"><b>一</b>学习目标与任务描述</a><a class="sp" href="#part2"><b>二</b>知识链接与原理详解</a><a class="ss" href="#s0">37.1 先定指令表，再动代码</a><a class="ss" href="#s1">37.2 布局：用 grid 摆十字</a><a class="ss" href="#s2">37.3 wxml：五个键 + 状态条</a><a class="ss" href="#s3">37.4 js：一个方法管四个键</a><a class="ss" href="#s4">37.5 为什么 touchcancel 在这里比蜂鸣器更要紧</a><a class="ss" href="#s5">37.6 下位机：五个 case 与两轮动作</a><a class="ss" href="#s6">37.7 再加一个&quot;原地转圈&quot;（练习）</a><a class="sp" href="#part3"><b>三</b>任务单与实操</a><a class="sp" href="#part4"><b>四</b>验收标准</a><a class="sp" href="#part5"><b>五</b>本节小结与延伸</a><a class="sp" href="#part6"><b>六</b>学习笔记</a></nav><div class="sf">做成小车遥控盘</div></aside>
+<div class="pgnav"><a href="%E6%B4%BB%E9%A1%B536_%E7%BB%99%E6%8E%A7%E7%81%AF%E9%A1%B5%E5%8A%A0%E4%B8%80%E4%B8%AA%E6%8C%89%E9%92%AE.html">← 上一页　给控灯页加一个按钮</a><span class="mid">活页 37 / 共 41 个活页　·　<a href="index.html" style="border:none;background:none;padding:0;color:var(--accent)">返回目录</a></span><a href="%E6%B4%BB%E9%A1%B538_%E6%8A%8A%E6%B5%8B%E6%B8%A9%E9%A1%B5%E6%8D%A2%E6%88%90%E5%88%AB%E7%9A%84%E4%BC%A0%E6%84%9F%E5%99%A8.html">下一页 →　把测温页换成别的传感器</a></div>
+
+<article class="sheet" id="p37">
+  <header class="sh" style="--c:#8E6FC4;--tint:#F0EBF9">
+    <div class="sh-top">
+      <span class="sh-no">活页 37</span>
+      <span class="sh-meta">项目 37　|　链路接入与协议栈　|　2 学时</span>
+    </div>
+    <h3>做成小车遥控盘</h3>
+    <p class="sh-sub">同样的套路，从&quot;一个按钮&quot;到&quot;六个按键&quot;</p>
+  </header>
+
+  <div class="sb">
+
+    <section class="part" id="part1">
+      <h4 class="part-t"><span>一</span>学习目标与任务描述</h4>
+      <div class="task-box">
+        <span class="task-lbl">【任务描述】</span>
+        <p>这一页把控灯页改成一个<b>小车遥控盘</b>：五个方向键 + 一个停止键。<br>技术上新东西只有两个：<b>怎么把键摆成十字</b>，和<b>为什么方向键要用 touchstart/end</b>。<br>其余全是上一页那六步的重复 —— <b>这正是套路的价值：会加一个，就会加六个。</b></p>
+      </div>
+      <div class="goals"><div class="gcol g-know"><h5>知识目标</h5><ul><li>说出十字方向键用哪种布局（grid 三行三列）</li><li>解释"点动"与"保持"两种控制方式的区别，各自适合什么动作</li><li>说明为什么遥控小车必须能在松手时停止</li></ul></div><div class="gcol g-skill"><h5>技能目标</h5><ul><li>能用 grid 布局摆出十字键</li><li>能给六个键各配一条指令与一个方法</li><li>能写出松手必停的收尾逻辑</li></ul></div><div class="gcol g-quality"><h5>素养目标</h5><ul><li>先设计指令表，再写代码</li><li>安全类动作优先考虑"失控怎么办"</li></ul></div></div>
+    </section>
+
+    <section class="part" id="part2">
+      <h4 class="part-t"><span>二</span>知识链接与原理详解</h4>
+      <section class="ksec" id="s0"><h4>37.1 先定指令表，再动代码</h4><p class="kp"><b>六个按键就要六个字符，先把表定下来。</b>这张表定了之后，小程序和下位机各写各的，<b>不用来回对</b>。</p>
+<div class="tbl-wrap"><div class="tcap">表 37-1　小车遥控指令表</div><table class="ktbl"><thead><tr><th>字</th><th>动作</th><th>左边轮</th><th>右边轮</th><th>说明</th></tr></thead><tbody><tr><td><code>1</code></td><td>前进</td><td>正转</td><td>正转</td><td>两轮同向</td></tr><tr><td><code>2</code></td><td>后退</td><td>反转</td><td>反转</td><td>两轮反向</td></tr><tr><td><code>3</code></td><td>左转</td><td>反转或停</td><td>正转</td><td>差速实现转向</td></tr><tr><td><code>4</code></td><td>右转</td><td>正转</td><td>反转或停</td><td>差速实现转向</td></tr><tr><td><code>5</code></td><td>停止</td><td><b>停</b></td><td><b>停</b></td><td>两轮都停</td></tr></tbody></table></div>
+<div class="warn"><b>注意</b><span><b>编号和上一页不一样了，这不是笔误。</b><br>控灯页用的是 <code>1</code>关 <code>2</code>开 <code>3</code>弹起 <code>4</code>按下；小车页用的是 <code>1</code>前进……<code>5</code>停止。<br><b>同一个字符在不同页面含义不同，这很正常</b> —— 因为它们是<b>两个独立的下位机程序</b>。<br>但要注意：<b>同一个下位机程序里，字符不能重复</b>，否则两个 <code>case</code> 里的后一个永远进不去。</span></div>
+<div class="note"><b>提示</b><span><b>为什么左转/右转不用"两轮都停"，而用差速：</b><br>两轮都停是"原地停住"，不会转。要让车头偏，<b>必须让左右轮转速不同</b> —— 这是履带式和两轮差速小车的最基本转向原理，活页 09 已经做过。</span></div></section><section class="ksec" id="s1"><h4>37.2 布局：用 grid 摆十字</h4><p class="kp">十字键不能用 flex 左右排 —— 那样只能排成一排。<b>要用 <code>display: grid</code>，把区域分成三行三列。</b></p>
+<div class="note"><b>提示</b><span><b>想一下这个布局：</b>把界面分成 3×3 九个格子，只把上下左右填进去，<b>中间格和四个角都空着</b> —— 出来的就是十字。<b>不用画图，用 grid 就是按格填</b>。</span></div>
+<div class="code-wrap"><div class="ccap">代码 37-1　十字布局的 wxss（三行三列）</div><pre class="code"><code>/* 遥控盘：3 行 3 列，中间和四个角留空 */
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);   /* 三列等宽 */
+  grid-template-rows: repeat(3, 120rpx);   /* 三行等高 */
+  gap: 14rpx;
+  justify-items: center;
+  align-items: center;
+}
+
+.pad .k {
+  width: 104rpx;
+  height: 104rpx;
+  line-height: 104rpx;
+  text-align: center;
+  border-radius: 16rpx;
+  background: #F1F4F9;
+  border: 2rpx solid #DDE5EF;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #3A4D6B;
+}
+
+.pad .k.on {
+  background: #2E86C8;
+  color: #fff;
+  border-color: #2E86C8;
+}
+
+/* 四个方向分别放到指定的格子里 */
+.p-up    { grid-area: 1 / 2; }   /* 第1行 第2列 */
+.p-left  { grid-area: 2 / 1; }
+.p-right { grid-area: 2 / 3; }
+.p-down  { grid-area: 3 / 2; }</code></pre></div>
+<figure class="kfig svgfig wide"><svg viewBox="0 0 900 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 37-1　3×3 的九个格子里，只填上下左右四个"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#7A8FA3"/></marker><marker id="arS" markerWidth="8" markerHeight="8" refX="1" refY="3.2" orient="auto"><path d="M7,0 L0,3.2 L7,6.4 z" fill="#7A8FA3"/></marker><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#C0392B"/></marker></defs><rect width="900" height="440" fill="#fff"/><text x="20" y="28" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="17" fill="#16324F" text-anchor="start" font-weight="700">十字键就是 3×3 的格子：只填上下左右，中间和四角空着</text><text x="20" y="50" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#7A8FA3" text-anchor="start" font-weight="400">grid-area 的数字就是“第几行 / 第几列”，先上下、后左右</text><rect x="96" y="90" width="92" height="84" fill="#F2F6FA" stroke="#DCE5EE" stroke-width="1" stroke-dasharray="4 3" rx="4"/><rect x="192" y="90" width="92" height="84" fill="#F2F6FA" stroke="#DCE5EE" stroke-width="1" stroke-dasharray="4 3" rx="4"/><rect x="288" y="90" width="92" height="84" fill="#F2F6FA" stroke="#DCE5EE" stroke-width="1" stroke-dasharray="4 3" rx="4"/><rect x="96" y="178" width="92" height="84" fill="#F2F6FA" stroke="#DCE5EE" stroke-width="1" stroke-dasharray="4 3" rx="4"/><rect x="192" y="178" width="92" height="84" fill="#F2F6FA" stroke="#DCE5EE" stroke-width="1" stroke-dasharray="4 3" rx="4"/><rect x="288" y="178" width="92" height="84" fill="#F2F6FA" stroke="#DCE5EE" stroke-width="1" stroke-dasharray="4 3" rx="4"/><rect x="96" y="266" width="92" height="84" fill="#F2F6FA" stroke="#DCE5EE" stroke-width="1" stroke-dasharray="4 3" rx="4"/><rect x="192" y="266" width="92" height="84" fill="#F2F6FA" stroke="#DCE5EE" stroke-width="1" stroke-dasharray="4 3" rx="4"/><rect x="288" y="266" width="92" height="84" fill="#F2F6FA" stroke="#DCE5EE" stroke-width="1" stroke-dasharray="4 3" rx="4"/><rect x="192" y="90" width="92" height="84" fill="#E8F1FA" stroke="#2E86C8" stroke-width="2.2" rx="6"/><text x="238.0" y="142" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="30" fill="#2E86C8" text-anchor="middle" font-weight="700">↑</text><text x="238.0" y="166" font-family="Consolas,Menlo,monospace" font-size="11.7" fill="#2E86C8" text-anchor="middle" font-weight="700">1 / 2</text><rect x="96" y="178" width="92" height="84" fill="#E8F1FA" stroke="#2E86C8" stroke-width="2.2" rx="6"/><text x="142.0" y="230" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="30" fill="#2E86C8" text-anchor="middle" font-weight="700">←</text><text x="142.0" y="254" font-family="Consolas,Menlo,monospace" font-size="11.7" fill="#2E86C8" text-anchor="middle" font-weight="700">2 / 1</text><rect x="288" y="178" width="92" height="84" fill="#E8F1FA" stroke="#2E86C8" stroke-width="2.2" rx="6"/><text x="334.0" y="230" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="30" fill="#2E86C8" text-anchor="middle" font-weight="700">→</text><text x="334.0" y="254" font-family="Consolas,Menlo,monospace" font-size="11.7" fill="#2E86C8" text-anchor="middle" font-weight="700">2 / 3</text><rect x="192" y="266" width="92" height="84" fill="#E8F1FA" stroke="#2E86C8" stroke-width="2.2" rx="6"/><text x="238.0" y="318" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="30" fill="#2E86C8" text-anchor="middle" font-weight="700">↓</text><text x="238.0" y="342" font-family="Consolas,Menlo,monospace" font-size="11.7" fill="#2E86C8" text-anchor="middle" font-weight="700">3 / 2</text><text x="238.0" y="228" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#7A8FA3" text-anchor="middle" font-weight="400">空</text><text x="142.0" y="78" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#7A8FA3" text-anchor="middle" font-weight="400">第1列</text><text x="238.0" y="78" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#7A8FA3" text-anchor="middle" font-weight="400">第2列</text><text x="334.0" y="78" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#7A8FA3" text-anchor="middle" font-weight="400">第3列</text><text x="82" y="138" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#7A8FA3" text-anchor="middle" font-weight="400">第1行</text><text x="82" y="226" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#7A8FA3" text-anchor="middle" font-weight="400">第2行</text><text x="82" y="314" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#7A8FA3" text-anchor="middle" font-weight="400">第3行</text><text x="430" y="96" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#16324F" text-anchor="start" font-weight="700">对应的 wxss 四行</text><text x="680" y="96" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.6" fill="#7A8FA3" text-anchor="end" font-weight="400">grid-area: 行 / 列</text><rect x="430" y="120" width="250" height="38" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="444" y="144" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="400">.p-up</text><text x="666" y="144" font-family="Consolas,Menlo,monospace" font-size="13" fill="#2E86C8" text-anchor="end" font-weight="700">1 / 2</text><rect x="430" y="166" width="250" height="38" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="444" y="190" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="400">.p-left</text><text x="666" y="190" font-family="Consolas,Menlo,monospace" font-size="13" fill="#2E86C8" text-anchor="end" font-weight="700">2 / 1</text><rect x="430" y="212" width="250" height="38" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="444" y="236" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="400">.p-right</text><text x="666" y="236" font-family="Consolas,Menlo,monospace" font-size="13" fill="#2E86C8" text-anchor="end" font-weight="700">2 / 3</text><rect x="430" y="258" width="250" height="38" fill="#F7FAFD" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="444" y="282" font-family="Consolas,Menlo,monospace" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="400">.p-down</text><text x="666" y="282" font-family="Consolas,Menlo,monospace" font-size="13" fill="#2E86C8" text-anchor="end" font-weight="700">3 / 2</text><text x="430" y="344" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#41607C" text-anchor="start" font-weight="400">写成 2 / 1 想表示“第二列第一行”</text><text x="430" y="366" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#41607C" text-anchor="start" font-weight="400">结果会跑到左边去 —— 顺序是行 / 列</text><text x="430" y="396" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#C0392B" text-anchor="start" font-weight="700">记法：先上下（行），后左右（列）</text></svg><figcaption>图 37-1　3×3 的九个格子里，只填上下左右四个</figcaption></figure>
+<div class="tbl-wrap"><div class="tcap">表 37-2　grid 定位怎么写</div><table class="ktbl"><thead><tr><th>写法</th><th>含义</th></tr></thead><tbody><tr><td><code>grid-area: 1 / 2</code></td><td><b>第 1 行、第 2 列</b>（"行 / 列"的顺序）</td></tr><tr><td><code>repeat(3, 1fr)</code></td><td>重复 3 次、每次占 1 份 → 三等分</td></tr><tr><td><code>gap: 14rpx</code></td><td>格子之间的空隙</td></tr></tbody></table></div>
+<div class="warn"><b>注意</b><span><b>顺序是"行 / 列"，不是"列 / 行"。</b>写成 <code>1 / 2</code> 想表示"第一列第二行"，结果会跑到右边去。<br>记法：<b>先上下（行），后左右（列）</b>，和读表格一样。</span></div></section><section class="ksec" id="s2"><h4>37.3 wxml：五个键 + 状态条</h4><div class="code-wrap"><div class="ccap">代码 37-2　遥控盘的骨架</div><pre class="code"><code>&lt;view class=&quot;card&quot;&gt;
+  &lt;view class=&quot;card-title&quot;&gt;小车遥控&lt;/view&gt;
+
+  &lt;view class=&quot;pad&quot;&gt;
+    &lt;view class=&quot;k p-up    {{dir === &#x27;up&#x27;    ? &#x27;on&#x27; : &#x27;&#x27;}}&quot;
+          bindtouchstart=&quot;onMove&quot; bindtouchend=&quot;onStop&quot;
+          bindtouchcancel=&quot;onStop&quot; data-dir=&quot;up&quot;&gt;↑&lt;/view&gt;
+
+    &lt;view class=&quot;k p-left  {{dir === &#x27;left&#x27;  ? &#x27;on&#x27; : &#x27;&#x27;}}&quot;
+          bindtouchstart=&quot;onMove&quot; bindtouchend=&quot;onStop&quot;
+          bindtouchcancel=&quot;onStop&quot; data-dir=&quot;left&quot;&gt;←&lt;/view&gt;
+
+    &lt;view class=&quot;k p-right {{dir === &#x27;right&#x27; ? &#x27;on&#x27; : &#x27;&#x27;}}&quot;
+          bindtouchstart=&quot;onMove&quot; bindtouchend=&quot;onStop&quot;
+          bindtouchcancel=&quot;onStop&quot; data-dir=&quot;right&quot;&gt;→&lt;/view&gt;
+
+    &lt;view class=&quot;k p-down  {{dir === &#x27;down&#x27;  ? &#x27;on&#x27; : &#x27;&#x27;}}&quot;
+          bindtouchstart=&quot;onMove&quot; bindtouchend=&quot;onStop&quot;
+          bindtouchcancel=&quot;onStop&quot; data-dir=&quot;down&quot;&gt;↓&lt;/view&gt;
+  &lt;/view&gt;
+
+  &lt;view class=&quot;tip-small&quot;&gt;按住方向键走，松手即停。&lt;/view&gt;
+&lt;/view&gt;</code></pre></div>
+<figure class="kfig svgfig wide"><svg viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 37-2　遥控盘长什么样：按住的键变蓝，五个键各发一个字符"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#7A8FA3"/></marker><marker id="arS" markerWidth="8" markerHeight="8" refX="1" refY="3.2" orient="auto"><path d="M7,0 L0,3.2 L7,6.4 z" fill="#7A8FA3"/></marker><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#C0392B"/></marker></defs><rect width="900" height="500" fill="#fff"/><text x="20" y="28" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="17" fill="#16324F" text-anchor="start" font-weight="700">遥控盘：五个键，按住的键变蓝，松手立刻停</text><text x="20" y="50" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#7A8FA3" text-anchor="start" font-weight="400">图上标的是每个键发出的字符；停止是 5，必须发</text><rect x="72" y="79" width="290" height="396" fill="#E9EEF4" rx="18"/><rect x="70" y="76" width="290" height="396" fill="#FFFFFF" stroke="#41607C" stroke-width="2.2" rx="18"/><path d="M 71 120 L 71 94 Q 71 77 88 77 L 342 77 Q 359 77 359 94 L 359 120 Z" fill="#E8F1FA"/><text x="215.0" y="104" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="14" fill="#16324F" text-anchor="middle" font-weight="700">小车遥控</text><line x1="71" y1="120" x2="359" y2="120" stroke="#2E86C8" stroke-width="1.2"/><rect x="86" y="134" width="258" height="36" fill="#FDF1E7" stroke="#E8890C" stroke-width="1.4" rx="5"/><text x="215.0" y="158" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#E8890C" text-anchor="middle" font-weight="700">↑  前进中</text><rect x="179.0" y="226.24" width="72" height="72" fill="#2E86C8" stroke="#2E86C8" stroke-width="2" rx="12"/><text x="215.0" y="274.24" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="28" fill="#FFFFFF" text-anchor="middle" font-weight="700">↑</text><rect x="131.24" y="274.0" width="72" height="72" fill="#F1F4F9" stroke="#DDE5EF" stroke-width="2" rx="12"/><text x="167.24" y="322.0" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="28" fill="#41607C" text-anchor="middle" font-weight="700">←</text><rect x="226.76" y="274.0" width="72" height="72" fill="#F1F4F9" stroke="#DDE5EF" stroke-width="2" rx="12"/><text x="262.76" y="322.0" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="28" fill="#41607C" text-anchor="middle" font-weight="700">→</text><rect x="179.0" y="321.76" width="72" height="72" fill="#F1F4F9" stroke="#DDE5EF" stroke-width="2" rx="12"/><text x="215.0" y="369.76" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="28" fill="#41607C" text-anchor="middle" font-weight="700">↓</text><text x="215.0" y="424" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#7A8FA3" text-anchor="middle" font-weight="400">按住 ↑ 时它变蓝</text><text x="215.0" y="446" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.7" fill="#7A8FA3" text-anchor="middle" font-weight="400">松手恢复灰、并发 5</text><text x="420" y="96" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" fill="#16324F" text-anchor="start" font-weight="700">五个键各发什么</text><rect x="420" y="118" width="440" height="42" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="434" y="145" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="600">↑ 前进</text><rect x="540" y="126" width="34" height="26" fill="#2E86C8" rx="5"/><text x="557" y="145" font-family="Consolas,Menlo,monospace" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="700">1</text><text x="592" y="145" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="400">两轮正转</text><rect x="420" y="170" width="440" height="42" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="434" y="197" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="600">↓ 后退</text><rect x="540" y="178" width="34" height="26" fill="#2E86C8" rx="5"/><text x="557" y="197" font-family="Consolas,Menlo,monospace" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="700">2</text><text x="592" y="197" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="400">两轮反转</text><rect x="420" y="222" width="440" height="42" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="434" y="249" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="600">← 左转</text><rect x="540" y="230" width="34" height="26" fill="#2E86C8" rx="5"/><text x="557" y="249" font-family="Consolas,Menlo,monospace" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="700">3</text><text x="592" y="249" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="400">左反转右正转</text><rect x="420" y="274" width="440" height="42" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="434" y="301" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="600">→ 右转</text><rect x="540" y="282" width="34" height="26" fill="#2E86C8" rx="5"/><text x="557" y="301" font-family="Consolas,Menlo,monospace" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="700">4</text><text x="592" y="301" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="400">左正转右反转</text><rect x="420" y="326" width="440" height="42" fill="#FBFCFE" stroke="#DCE5EE" stroke-width="1.4" rx="6"/><text x="434" y="353" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="600">松手</text><rect x="540" y="334" width="34" height="26" fill="#C0392B" rx="5"/><text x="557" y="353" font-family="Consolas,Menlo,monospace" font-size="14" fill="#FFFFFF" text-anchor="middle" font-weight="700">5</text><text x="592" y="353" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="400">两轮全停</text><text x="420" y="400" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="600">touchstart 走、touchend 停、</text><text x="420" y="422" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#C0392B" text-anchor="start" font-weight="700">touchcancel 也停 —— 三个都要绑</text></svg><figcaption>图 37-2　遥控盘长什么样：按住的键变蓝，五个键各发一个字符</figcaption></figure>
+<p class="kp"><b>注意两个新东西：</b></p>
+<p class="kp"><b>① <code>data-dir="up"</code> 把"方向"存进控件自己身上。</b>四个键用<b>同一个</b> <code>onMove</code> 方法，进去以后从 <code>e.currentTarget.dataset.dir</code> 判断是哪个键。<br><b>这样不用写四个几乎一样的方法</b>，改起来也只用改一处。</p>
+<p class="kp"><b>② 每个键都挂了三个事件：</b><code>touchstart</code> 走、<code>touchend</code> 停、<code>touchcancel</code> 也停。<b>第三个不能省</b>（下面 37.5 讲为什么）。</p></section><section class="ksec" id="s3"><h4>37.4 js：一个方法管四个键</h4><div class="code-wrap"><div class="ccap">代码 37-3　同一个 onMove 处理四个方向</div><pre class="code"><code>const DIR_CMD = {          // 方向 → 指令，一一对应表 37-1
+  up:    &#x27;1&#x27;,
+  down:  &#x27;2&#x27;,
+  left:  &#x27;3&#x27;,
+  right: &#x27;4&#x27;
+}
+
+// 按住方向键
+onMove(e) {
+  const dir = e.currentTarget.dataset.dir    // 取 data-dir 的值
+  const cmd = DIR_CMD[dir]
+
+  if (!cmd) {
+    this.pushLog(&#x27;方向没配指令：&#x27; + dir, &#x27;err&#x27;)
+    return
+  }
+  if (!this.data.canWrite) {
+    this.pushLog(&#x27;还没连上，等一下再按&#x27;, &#x27;err&#x27;)
+    return
+  }
+
+  this.setData({ dir: dir })                  // 界面高亮这个键
+  this.send(cmd, &#x27;小车&#x27; + dir)
+},
+
+// 松手：一定发停止
+onStop() {
+  if (!this.data.dir) return                  // 本来就没在动，不重复发
+  this.setData({ dir: &#x27;&#x27; })                   // 取消高亮
+  this.send(&#x27;5&#x27;, &#x27;小车停止&#x27;)                  // ★ 停止是必须的
+}</code></pre></div>
+<div class="warn"><b>注意</b><span><b><code>onStop</code> 里那句"本来就没在动就不发"，是为了防止重复。</b><br>手指滑出按钮时会先后触发 <code>touchend</code> 和 <code>touchcancel</code>，两个都调 <code>onStop</code>，不判断就会连发两条停止。<br>判断条件用 <code>this.data.dir</code> 是否为空 —— <b>它是"当前正在动"的标记，也是防重复的锁。</b></span></div>
+<div class="tbl-wrap"><div class="tcap">表 37-3　为什么方向键用 touchstart，不用 tap</div><table class="ktbl"><thead><tr><th>用 tap</th><th>用 touchstart / end</th></tr></thead><tbody><tr><td>点一下走一下，<b>按住不走</b></td><td><b>按住一直走</b></td></tr><tr><td>松手后不会停，得再点"停"</td><td><b>松手自动停</b></td></tr><tr><td>遥控手感很差，像走一步停一步</td><td>像真遥控器，按多久走多久</td></tr></tbody></table></div>
+<div class="note"><b>提示</b><span><b>这是"保持型"与"点动型"的区别：</b><br><b>点动</b>（tap）：按一次执行一次完整动作，比如"流水一遍"。<br><b>保持</b>（touchstart+end）：按住期间持续有效，松手立即结束，比如"前进"。<br><b>小车、电机、风扇这类"运动"的动作，一律用保持型</b> —— 因为它的核心要求是<b>松手就能停</b>。</span></div></section><section class="ksec" id="s4"><h4>37.5 为什么 touchcancel 在这里比蜂鸣器更要紧</h4><p class="kp">蜂鸣器少了 <code>touchcancel</code>，现象是"一直响，只能拔电"。<b>小车少了它，是"一直跑，追着车跑"。</b></p>
+<div class="tbl-wrap"><div class="tcap">表 37-4　三个事件在遥控场景里的作用</div><table class="ktbl"><thead><tr><th>事件</th><th>什么时候触发</th><th>不发会怎样</th></tr></thead><tbody><tr><td><code>touchstart</code></td><td>手指按下</td><td>按了不走</td></tr><tr><td><code>touchend</code></td><td>手指抬起</td><td>松手后一直跑</td></tr><tr><td><b><code>touchcancel</code></b></td><td><b>手指滑出按钮 / 来电 / 系统弹窗</b></td><td><b>手指滑出按钮，touchend 不触发 → 车一直跑</b></td></tr></tbody></table></div>
+<figure class="kfig svgfig wide"><svg viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 37-3　三种情况对比：只有绑了 touchcancel，滑出去才停得住"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#7A8FA3"/></marker><marker id="arS" markerWidth="8" markerHeight="8" refX="1" refY="3.2" orient="auto"><path d="M7,0 L0,3.2 L7,6.4 z" fill="#7A8FA3"/></marker><marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#C0392B"/></marker></defs><rect width="900" height="420" fill="#fff"/><text x="20" y="28" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="17" fill="#16324F" text-anchor="start" font-weight="700">手指滑出按钮再抬起，车会一直跑 —— 除非绑了 touchcancel</text><text x="20" y="50" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#7A8FA3" text-anchor="start" font-weight="400">三种情况对比：只有第三种车会停</text><rect x="30" y="76" width="280" height="256" fill="#EAF7EF" stroke="#27AE60" stroke-width="1.8" rx="8"/><text x="170.0" y="104" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#27AE60" text-anchor="middle" font-weight="700">① 正常按住再抬起</text><rect x="106" y="128" width="128" height="62" fill="#FFFFFF" stroke="#27AE60" stroke-width="1.6" rx="8"/><text x="170.0" y="168" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="26" fill="#27AE60" text-anchor="middle" font-weight="700">↑</text><circle cx="170.0" cy="159.0" r="9" fill="#7A8FA3" opacity="0.6"/><text x="170.0" y="214" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#41607C" text-anchor="middle" font-weight="400">按下 → 发 1</text><text x="170.0" y="236" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#41607C" text-anchor="middle" font-weight="400">抬起 → 发 5</text><text x="170.0" y="272" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#27AE60" text-anchor="middle" font-weight="700">车停了</text><rect x="320" y="76" width="280" height="256" fill="#FDECEA" stroke="#C0392B" stroke-width="1.8" rx="8"/><text x="460.0" y="104" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#C0392B" text-anchor="middle" font-weight="700">② 滑出按钮再抬起</text><rect x="396" y="128" width="128" height="62" fill="#FFFFFF" stroke="#C0392B" stroke-width="1.6" rx="8"/><text x="460.0" y="168" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="26" fill="#C0392B" text-anchor="middle" font-weight="700">↑</text><circle cx="566" cy="112" r="9" fill="#C0392B" opacity="0.6"/><path d="M 494 166 Q 534 150 562 104" fill="none" stroke="#C0392B" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arR)"/><text x="460.0" y="214" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#41607C" text-anchor="middle" font-weight="400">按下 → 发 1</text><text x="460.0" y="236" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#C0392B" text-anchor="middle" font-weight="700">抬起 → touchend 不触发</text><text x="460.0" y="272" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#C0392B" text-anchor="middle" font-weight="700">车一直跑</text><rect x="610" y="76" width="280" height="256" fill="#EAF7EF" stroke="#27AE60" stroke-width="1.8" rx="8"/><text x="750.0" y="104" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#27AE60" text-anchor="middle" font-weight="700">③ 绑了 touchcancel</text><rect x="686" y="128" width="128" height="62" fill="#FFFFFF" stroke="#27AE60" stroke-width="1.6" rx="8"/><text x="750.0" y="168" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="26" fill="#27AE60" text-anchor="middle" font-weight="700">↑</text><circle cx="856" cy="112" r="9" fill="#E8890C" opacity="0.6"/><path d="M 784 166 Q 824 150 852 104" fill="none" stroke="#E8890C" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#ar)"/><text x="750.0" y="214" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#41607C" text-anchor="middle" font-weight="400">按下 → 发 1</text><text x="750.0" y="236" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.2" fill="#E8890C" text-anchor="middle" font-weight="700">滑出 → touchcancel 发 5</text><text x="750.0" y="272" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" fill="#27AE60" text-anchor="middle" font-weight="700">车停了</text><text x="30" y="366" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.2" fill="#16324F" text-anchor="start" font-weight="700">「按住才生效」的控制，收尾逻辑比开始逻辑更要紧 —— 开始错了不走，收尾错了失控。</text><text x="30" y="390" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.7" fill="#41607C" text-anchor="start" font-weight="400">再狠一层：下位机加通信超时，超过 1 秒没收到任何字符就自动停车。</text></svg><figcaption>图 37-3　三种情况对比：只有绑了 touchcancel，滑出去才停得住</figcaption></figure>
+<div class="warn"><b>注意</b><span><b>手指从"↑"划出去，抬起来 —— 手抬在按钮外面，<code>touchend</code> 就不发给这个按钮了。</b><br>没有 <code>touchcancel</code> 兜底，车会<b>一直往前跑</b>。<br><b>这类"按住才生效"的控制，收尾逻辑比开始逻辑更重要。</b></span></div>
+<div class="note"><b>提示</b><span><b>更狠的一层保护：下位机加通信超时。</b><br>如果手机没电、走出范围、小程序被杀掉，<b>松手的信号根本发不出去</b>，车还会一直跑。<br>做法：下位机记一个计时器，<b>超过 1 秒没收到任何字符就自动停车</b>。这叫"看门狗"，是真实遥控产品的标配。</span></div></section><section class="ksec" id="s5"><h4>37.6 下位机：五个 case 与两轮动作</h4><div class="code-wrap"><div class="ccap">代码 37-4　main.c 里的五个分支</div><pre class="code"><code>sbit IN1 = P1^2;   // 左轮方向
+sbit IN2 = P1^3;
+sbit IN3 = P1^6;   // 右轮方向
+sbit IN4 = P1^7;
+sbit EN1 = P1^4;   // 左轮使能（PWM）
+sbit EN2 = P1^5;   // 右轮使能
+
+void Stop()
+{
+    IN1 = 0; IN2 = 0; IN3 = 0; IN4 = 0;
+}
+
+void Forward()  { IN1 = 1; IN2 = 0;  IN3 = 1; IN4 = 0; }
+void Backward() { IN1 = 0; IN2 = 1;  IN3 = 0; IN4 = 1; }
+void Left()     { IN1 = 0; IN2 = 1;  IN3 = 1; IN4 = 0; }   // 左反转、右正转
+void Right()    { IN1 = 1; IN2 = 0;  IN3 = 0; IN4 = 1; }   // 左正转、右反转
+
+void main()
+{
+    Init_UART();
+    EN1 = 1; EN2 = 1;          // 使能两轮全速
+    Stop();                    // 上电先停，防止乱动
+
+    while (1)
+    {
+        switch (a)
+        {
+            case &#x27;1&#x27;: Forward();  break;
+            case &#x27;2&#x27;: Backward(); break;
+            case &#x27;3&#x27;: Left();     break;
+            case &#x27;4&#x27;: Right();    break;
+            case &#x27;5&#x27;: Stop();     break;
+        }
+    }
+}</code></pre></div>
+<p class="kp"><b>注意这里<b>都没有 <code>a = 0;</code></b>。为什么活页 36 的流水加了，这里不加？</p>
+<div class="tbl-wrap"><div class="tcap">表 37-5　什么时候要清零，什么时候不要</div><table class="ktbl"><thead><tr><th>动作类型</th><th>要清零吗</th><th>原因</th></tr></thead><tbody><tr><td><b>保持型</b>（前进、亮灯）</td><td><b>不要</b></td><td>要一直保持这个状态，<code>switch</code> 反复执行同一句也没关系</td></tr><tr><td><b>一次性动作</b>（流水一遍）</td><td><b>要</b></td><td>不能重复执行，执行完清成 0 就不会再进这个 case</td></tr></tbody></table></div>
+<div class="warn"><b>注意</b><span><b>为什么保持型反复执行也没关系：</b><code>Forward()</code> 只是把四个引脚赋成固定值，<b>执行一百遍结果也一样</b>，这叫"幂等"。<br>而 <code>FlowOnce()</code> 里有 <code>delms()</code> 延时循环，<b>每执行一遍要卡住将近 1 秒</b>，不清零就会没完没了地跑。</span></div></section><section class="ksec" id="s6"><h4>37.7 再加一个"原地转圈"（练习）</h4><p class="kp">用上一页的六步，自己加第六个键。需求：<b>左后和右后两个键同时按住，原地转圈</b>。听起来难，其实<b>只是指令表多一行、<code>case</code> 多一个</b>。</p>
+<p class="kp">更简单的做法是先加一个独立的"原地左转"键（发 <code>6</code>）：</p>
+<div class="tbl-wrap"><div class="tcap">表 37-6　加第六个键的六步</div><table class="ktbl"><thead><tr><th>步</th><th>改哪</th><th>改什么</th></tr></thead><tbody><tr><td>①</td><td><code>data</code></td><td>不用改（<code>dir</code> 已够用）</td></tr><tr><td>②</td><td><code>DIR_CMD</code></td><td>加 <code>spin: '6'</code></td></tr><tr><td>③</td><td>js</td><td>不用新方法，<code>onMove</code> 已经通用</td></tr><tr><td>④</td><td>wxml</td><td>加一个 <code>data-dir="spin"</code> 的键</td></tr><tr><td>⑤</td><td>wxss</td><td>给它的 <code>grid-area</code> 指定位置</td></tr><tr><td>⑥</td><td><code>main.c</code></td><td>加 <code>case '6': SpinLeft(); break;</code></td></tr></tbody></table></div>
+<div class="note"><b>提示</b><span><b>看第③步：不用写新方法。</b>因为 <code>onMove</code> 是从 <code>data-dir</code> 读方向、再去 <code>DIR_CMD</code> 查指令 —— <b>加一个方向只是加一条映射</b>。<br>这就是 37.3 那个 <code>data-dir</code> 设计的回报：<b>键可以无限加，方法只写一次。</b></span></div></section>
+    </section>
+
+    <section class="part" id="part3">
+      <h4 class="part-t"><span>三</span>任务单与实操</h4>
+
+      <div class="sub-h">接线要点</div>
+      <ul class="wire"><li><b>小车接线</b>：左轮 IN1=P1.2、IN2=P1.3、EN1=P1.4；右轮 IN3=P1.6、IN4=P1.7、EN2=P1.5</li><li><b>注意左右轮的 IN 顺序是反的</b>（左 2/3，右 6/7），接错会出现"一前一后"</li><li>模块配 AT 时接 USB-TTL、<b>T/R 交叉</b>；烧下位机时<b>拆下模块</b>；联调时<b>直插不交叉</b></li><li><b>测试时把小车架空</b>（垫一本书让轮子悬空），确认转向正确再落地</li></ul>
+
+      <div class="sub-h">操作步骤</div>
+      <div class="steps"><div class="step"><div class="step-n">1</div><div class="step-b"><b>先架空小车</b><p>把小车架在书或盒子上，让四个轮子悬空。 <b>判据：</b><b>轮子能自由转，车不会冲出去。</b>。 <b>不对就查：</b>不架空就直接试，一次误动作可能把车摔坏或撞到人。</p></div></div><div class="step"><div class="step-n">2</div><div class="step-b"><b>定指令表并写到纸上</b><p>照表 37-1 写一遍，贴在桌面上。 <b>判据：</b><b>五个字符与五个动作一一对应，没有重复。</b>。 <b>不对就查：</b>小程序和下位机各凭记忆写，一定会错位。</p></div></div><div class="step"><div class="step-n">3</div><div class="step-b"><b>先验下位机（拆模块）</b><p>拆下模块，用串口助手依次发 <code>1 2 3 4 5</code>，看四个轮子。 <b>判据：</b><b>1 前进、2 后退、3 左转、4 右转、5 停</b>，方向都对。 <b>不对就查：</b>某个方向反了：把那一路的 IN1/IN2 对调（软件或接线都行）。</p></div></div><div class="step"><div class="step-n">4</div><div class="step-b"><b>再做界面（六步的第①—⑤步）</b><p>不改下位机，只改小程序，把遥控盘摆出来。 <b>判据：</b>界面上<b>五个键摆成十字</b>，按下去会高亮。 <b>不对就查：</b>键排成一排：grid 的 <code>grid-area</code> 没写或写错。</p></div></div><div class="step"><div class="step-n">5</div><div class="step-b"><b>先验小程序（模块还插在 USB-TTL 上）</b><p>连接模块，按住方向键，看电脑串口助手。 <b>判据：</b><b>按下出现指令，松手出现 5。</b>。 <b>不对就查：</b>松手没有 5：<code>onStop</code> 没绑或 <code>touchend</code> 拼错。</p></div></div><div class="step"><div class="step-n">6</div><div class="step-b"><b>专测 touchcancel（关键）</b><p>按住"↑"后<b>手指滑出按钮</b>再抬起。 <b>判据：</b><b>串口助手仍然出现 5</b>，车会停。 <b>不对就查：</b>没有 5：<code>bindtouchcancel</code> 没绑 —— <b>这是最危险的一个疏漏。</b>。</p></div></div><div class="step"><div class="step-n">7</div><div class="step-b"><b>整机联调</b><p>断电 → 模块插回板（不交叉）→ 上电 → 小程序连接 → 遥控。 <b>判据：</b><b>按住走、松手停、滑出去也停。</b>。 <b>不对就查：</b>车一直跑：先查 <code>touchcancel</code>，再查下位机的 <code>case '5'</code>。</p></div></div></div>
+    </section>
+
+    <section class="part" id="part4">
+      <h4 class="part-t"><span>四</span>验收标准</h4>
+      <table class="atbl">
+        <thead><tr><th>验收项</th><th>标准 / 现象</th><th>达标</th></tr></thead>
+        <tbody><tr><td>指令表完整</td><td>五个字符对应五个动作，说得出每个字符的物理效果</td><td class="ck">□</td></tr><tr><td>十字布局正确</td><td>五个键摆成十字，不是一排</td><td class="ck">□</td></tr><tr><td>能解释 data-dir</td><td><b>说出为什么四个键共用一个方法</b></td><td class="ck">□</td></tr><tr><td>能解释点动与保持</td><td>说出流水为什么用 tap、前进为什么用 touchstart</td><td class="ck">□</td></tr><tr><td>松手必停</td><td><b>按住走、松手停</b>，实测通过</td><td class="ck">□</td></tr><tr><td>touchcancel 生效</td><td><b>手指滑出按钮后也停</b>，实测通过</td><td class="ck">□</td></tr><tr><td>能说明何时清零</td><td><b>说出流水要清零、前进不要清零的原因</b></td><td class="ck">□</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="part" id="part5">
+      <h4 class="part-t"><span>五</span>本节小结与延伸</h4>
+      <div class="sum-box">
+        <span class="blk-lbl">【小结】</span><p>这一页把"加一个按钮"扩成了"做一块遥控盘"，<b>套路没变，只是重复了六遍。</b><br>四个新东西：<br><b>① 十字布局用 grid。</b><code>grid-area: 行 / 列</code>，<b>先上下后左右</b>，比一堆 margin 好算得多。<br><b>② 一个方法管多个键，靠 <code>data-dir</code>。</b>键身上带参数，方法里读参数查表 —— <b>键可以无限加，方法只写一次。</b><br><b>③ 保持型动作必须"松手即停"。</b>用 <code>touchstart</code> 走、<code>touchend</code> 停，<b>而 <code>touchcancel</code> 比前两个更重要</b> —— 手指滑出按钮时只有它能兜底。<br><b>④ 清零要看动作类型。</b>保持型（前进、亮灯）<b>不要清零</b>，反复执行结果一样；一次性动作（流水一遍）<b>必须清零</b>，否则连跑不停。</p>
+      </div>
+      <div class="hw-box">
+        <span class="blk-lbl">【拓展作业】</span><p>① <b>加第六个键</b>："原地左转"（发 6），按表 37-6 的六步做，并说明为什么第③步不用写新方法。<br>② <b>给下位机加通信超时</b>：超过 1 秒没收到任何字符就自动 <code>Stop()</code>。（提示：用定时器中断记时间，主循环里判断。）做完后故意把手机关掉试试 —— <b>车应该自己停下来。</b><br>③ 思考：<b>如果遥控盘上同时按住"↑"和"→"会发生什么？</b>现在的代码会怎么处理？你希望它怎么处理？（提示：想想 <code>this.data.dir</code> 能不能表示"两个方向同时按"。）</p>
+      </div>
+    </section>
+
+    
+
+    <section class="part" id="part6">
+      <h4 class="part-t"><span>六</span>学习笔记</h4>
+      <div class="lines"><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+
+  </div>
+
+  <footer class="sf">
+    <span>链路接入与协议栈　·　活页 37 / 41</span>
+    <span>《移动互联通讯协议开发》活页式教材</span>
+  </footer>
+</article>
+
+<div class="pgnav-b"><a href="index.html">↑ 返回目录</a><a href="index.html">《移动互联通讯协议开发》活页式教材</a></div>
+<button class="side-btn" id="sideBtn" title="目录" aria-label="打开本页目录">☰</button>
+<script>
+(function(){
+  var bar = document.querySelector('.side');
+  var btn = document.getElementById('sideBtn');
+  if (!bar) return;
+  if (btn) btn.addEventListener('click', function(){
+    document.body.classList.toggle('nav-open');
+  });
+  var links = [].slice.call(bar.querySelectorAll('a[href^="#"]'));
+  var items = links.map(function(a){
+    return { el: a, t: document.getElementById(a.getAttribute('href').slice(1)) };
+  }).filter(function(o){ return o.t; });
+  function mark(){
+    var cur = null;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].t.getBoundingClientRect().top <= 130) cur = items[i];
+      else break;
+    }
+    links.forEach(function(a){ a.classList.remove('act'); });
+    if (cur) cur.el.classList.add('act');
+  }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+})();
+</script>
+</body>
+</html>
